@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { capi, left, link, Json } from '../api';
-import { clerk, signIn, signOut, token } from '../clerk';
+import { clerk, ask, signOut, token } from '../clerk';
 import { GameArt } from '../design/GameArt';
 import { kindOf } from '../kinds';
 import * as u from '../ui';
@@ -9,13 +9,15 @@ export function Dashboard() {
   const [me, setMe] = useState<Json>(null); const [games, setGames] = useState<Json[]>([]); const [err, setErr] = useState('');
   const [open, setOpen] = useState<string | null>(null); const [board, setBoard] = useState<Json[]>([]); const [note, setNote] = useState(''); const [name, setName] = useState(''); const [copied, setCopied] = useState('');
   const paid = location.search.includes('paid=1');
-  useEffect(() => { (async () => {
+  const [out, setOut] = useState(false);
+  const load = async () => {
     const c = await clerk();
     if (!c) return setErr('Sign-in is not available right now. Try again in a minute.');
-    if (!c.session) return signIn().catch((e) => setErr(e.message));
+    if (!c.session) { setOut(true); if (await ask()) { setOut(false); load(); } return; }
     const r = await capi('/me'); if (!r.ok) return setErr('Could not load your account.');
     setMe(r.data); const g = await capi('/games'); if (g.ok) setGames(g.data.games);
-  })(); }, []);
+  };
+  useEffect(() => { load(); }, []);
   const show = async (id: string) => { if (open === id) return setOpen(null); setOpen(id); setBoard([]); const r = await capi(`/games/${id}/leaderboard`); if (r.ok) setBoard(r.data.players); };
   const pay = async () => { const r = await capi('/billing/checkout', {}); if (r.ok) location.href = r.data.url; else setErr('Payments are not open yet.'); };
   const copy = async (id: string) => { await navigator.clipboard?.writeText(link(id)); setCopied(id); };
@@ -29,6 +31,7 @@ export function Dashboard() {
       {me && <button onClick={signOut} style={{ color: '#FFFFFF', background: u.C.s, border: 0, fontWeight: 800, fontSize: 14, borderRadius: 14, padding: '12px 16px', cursor: 'pointer' }}>Sign out</button>}
     </div>
     {err && <div style={{ ...u.err, margin: '0 20px' }}>{err}</div>}
+    {out && <section style={u.section}><h2 style={u.h2}>Sign in to see your games</h2><button style={u.btnPink} onClick={() => ask().then((ok) => { if (ok) { setOut(false); load(); } })}>SIGN IN</button></section>}
     {me && <>
       <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 6 }}><h1 style={u.h1}>My games</h1>
         <p style={u.lead}>{me.active ? `Unlimited games until ${new Date(me.active_until * 1000).toLocaleDateString()}.` : me.free_left > 0 ? `${me.free_left} of 2 free games left.` : 'Your 2 free games are used.'}</p></div>

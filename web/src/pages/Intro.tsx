@@ -3,8 +3,9 @@ import { Shown } from '../Media';
 import { left } from '../api';
 import { KINDS, kindOf } from '../kinds';
 import * as u from '../ui';
+import { CreatorChip } from './Fan';
 
-export type IntroData = { title: string; creator_name: string; cover_url?: string | null; art?: string | null; blurb?: string | null; players: number; ends_at: number; status: string; questions: number; prize?: { title: string; image_url?: string | null } | null };
+export type IntroData = { title: string; creator_name: string; creator_id?: string; cover_url?: string | null; art?: string | null; blurb?: string | null; players: number; ends_at: number; status: string; questions: number; prize?: { title: string; image_url?: string | null } | null };
 
 /** The page fans land on: creator photo up front, then the game, the prize, and Start. */
 export function Intro({ g, onStart, preview }: { g: IntroData; onStart?: () => void; preview?: boolean }) {
@@ -14,10 +15,7 @@ export function Intro({ g, onStart, preview }: { g: IntroData; onStart?: () => v
     <div style={{ position: 'relative', height: preview ? 340 : 'min(62vh, 520px)', overflow: 'hidden' }}>
       {g.cover_url ? <Shown src={g.cover_url} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : <GameArt kind={art} h="100%" />}
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, #120A1A 2%, rgba(18,10,26,.55) 30%, rgba(18,10,26,0) 60%)' }} />
-      <span style={{ position: 'absolute', left: 16, top: 16, display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(18,10,26,.6)', borderRadius: 999, padding: '5px 16px 5px 5px' }}>
-        <span style={{ width: 36, height: 36, borderRadius: '50%', background: u.C.pink, display: 'flex', alignItems: 'center', justifyContent: 'center', color: u.C.ink, font: `700 16px ${u.serif}` }}>{(g.creator_name || '?')[0].toUpperCase()}</span>
-        <span style={{ fontWeight: 800, fontSize: 14 }}>{g.creator_name}</span>
-      </span>
+      <span style={{ position: 'absolute', left: 16, top: 16 }}><CreatorChip id={preview ? undefined : g.creator_id} name={g.creator_name} /></span>
       <span style={{ position: 'absolute', right: 16, top: 18, background: live ? u.C.pink : u.C.ink, color: live ? u.C.ink : '#fff', borderRadius: 999, padding: '8px 12px', fontWeight: 800, fontSize: 12, letterSpacing: '.08em' }}>{live ? `LIVE · ${left(g.ends_at)} LEFT` : 'ENDED'}</span>
       <div style={{ position: 'absolute', left: 20, right: 20, bottom: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ ...u.eyebrow, color: '#FFD6EA' }}>{K.name.toUpperCase()}</span>

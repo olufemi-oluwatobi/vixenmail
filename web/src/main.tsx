@@ -6,17 +6,21 @@ import { Games } from './pages/Games';
 import { Create } from './pages/Create';
 import { Dashboard } from './pages/Dashboard';
 import { Fan } from './pages/Fan';
+import { Profile } from './pages/Profile';
+import { SignInSheet } from './SignInSheet';
 
 // Old #/ links keep working.
 if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
 
-function App() {
+function Routes() {
   const { path, query, key } = useRoute();
   const g = path.match(/^\/g\/([^/]+)$/);
   if (g) return <Fan key={g[1]} id={g[1]} />;
   if (path === '/create') return <Create key={key} kind={query.get('kind')} />;
   if (path === '/dashboard') return <Dashboard />;
+  const c = path.match(/^\/c\/([^/]+)$/);
+  if (c) return <Profile key={c[1]} id={c[1]} />;
   if (path === '/games') return <Games />;
   return <div style={{ display: 'flex', justifyContent: 'center', background: '#120A1A', minHeight: '100vh' }}><MainDesign /></div>;
 }
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<><Routes /><SignInSheet /></>);

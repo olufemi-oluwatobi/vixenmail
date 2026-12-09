@@ -79,9 +79,18 @@ async function handle(req, env) {
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType || 'application/octet-stream', 'cache-control': 'private, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
   }
 
+  // Creator profile: name and their published games.
+  if ((mt = path.match(/^\/api\/c\/([^/]+)$/)) && m === 'GET') {
+    const c = await env.DB.prepare('SELECT id, name FROM creators WHERE id = ?').bind(mt[1]).first();
+    if (!c) return err(404, 'not_found');
+    const games = await all(env, `SELECT g.id, g.title, g.art, g.cover_url, g.status, g.ends_at, (SELECT COUNT(*) FROM players p WHERE p.game_id = g.id) AS players
+      FROM games g WHERE g.creator_id = ? AND g.status IN ('live','closed') ORDER BY (g.status = 'live') DESC, g.published_at DESC LIMIT 30`, c.id);
+    return json({ id: c.id, name: c.name || 'Creator', games });
+  }
+
   // Live games for the home page.
   if (m === 'GET' && path === '/api/live') {
-    return json({ games: await all(env, `SELECT g.id, g.title, g.art, g.cover_url, g.ends_at, c.name AS creator_name, (SELECT COUNT(*) FROM players p WHERE p.game_id = g.id) AS players
+    return json({ games: await all(env, `SELECT g.id, g.title, g.art, g.cover_url, g.ends_at, g.creator_id, c.name AS creator_name, (SELECT COUNT(*) FROM players p WHERE p.game_id = g.id) AS players
       FROM games g JOIN creators c ON c.id = g.creator_id WHERE g.status = 'live' AND g.ends_at > ? ORDER BY players DESC, g.published_at DESC LIMIT 8`, now()) });
   }
 
@@ -100,7 +109,7 @@ async function handle(req, env) {
 
   // ---- fan ----
   if ((mt = path.match(/^\/api\/g\/([^/]+)$/)) && m === 'GET') {
-    const g = await env.DB.prepare("SELECT g.id, g.title, g.status, g.ends_at, g.cover_url, g.blurb, g.art, c.name AS creator_name FROM games g JOIN creators c ON c.id = g.creator_id WHERE g.id = ? AND g.status IN ('live','closed')").bind(mt[1]).first();
+    const g = await env.DB.prepare("SELECT g.id, g.title, g.status, g.ends_at, g.cover_url, g.blurb, g.art, g.creator_id, c.name AS creator_name FROM games g JOIN creators c ON c.id = g.creator_id WHERE g.id = ? AND g.status IN ('live','closed')").bind(mt[1]).first();
     if (!g) return err(404, 'not_found');
     const qs = await all(env, 'SELECT id, kind, prompt, options_json FROM questions WHERE game_id = ? ORDER BY position', g.id);
     const teasers = await all(env, 'SELECT title, image_url FROM prizes WHERE game_id = ?', g.id);
@@ -108,7 +117,7 @@ async function handle(req, env) {
     // Answers, prize contents and other players are never sent to fans.
     return json({
       id: g.id, title: g.title, status: g.status, ends_at: g.ends_at, cover_url: g.cover_url, blurb: g.blurb, art: g.art || 'card',
-      creator_name: g.creator_name || 'Your creator', players: count.n, joined: !!(await playerFrom(req, env, g.id)),
+      creator_name: g.creator_name || 'Your creator', creator_id: g.creator_id, players: count.n, joined: !!(await playerFrom(req, env, g.id)),
       questions: qs.map((q) => ({ id: q.id, kind: q.kind, prompt: q.prompt, options: q.options_json ? JSON.parse(q.options_json) : null })),
       prize_teasers: teasers,
     });

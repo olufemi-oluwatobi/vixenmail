@@ -5,12 +5,12 @@ import { C } from './ui';
 
 export type Picked = { url: string; video: boolean } | null;
 /** Tap-to-upload slot in the style of the Builder board's picture slots. */
-export function MediaSlot({ value, onChange, height, label, icon, video = true }: { value: Picked; onChange: (v: Picked) => void; height: number; label: string; icon: 'play' | 'photo'; video?: boolean }) {
+export function MediaSlot({ value, onChange, height, label, icon, video = true, needSignIn }: { value: Picked; onChange: (v: Picked) => void; height: number; label: string; icon: 'play' | 'photo'; video?: boolean; needSignIn?: () => void }) {
   const ref = useRef<HTMLInputElement>(null); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const pick = async (f?: File) => { if (!f) return; setErr(''); setBusy(true); try { onChange({ url: await upload(f), video: f.type.startsWith('video/') }); } catch (e) { setErr((e as Error).message); } setBusy(false); };
   const box: CSSProperties = { position: 'relative', height, borderRadius: 22, background: C.s2, overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, color: C.mut, fontSize: 14, fontWeight: 600, border: 0, width: '100%', cursor: 'pointer', font: '600 14px Inter, sans-serif' };
   return (<div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-    <button type="button" style={box} onClick={() => ref.current?.click()} disabled={busy}>
+    <button type="button" style={box} onClick={() => (needSignIn ? needSignIn() : ref.current?.click())} disabled={busy}>
       {value ? (value.video ? <video src={value.url} muted playsInline autoPlay loop style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} /> : <img src={value.url} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />) : null}
       {value ? <span style={{ position: 'absolute', right: 12, bottom: 12, background: 'rgba(18,10,26,.75)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontWeight: 800, fontSize: 13 }}>{busy ? 'Uploading…' : 'Change'}</span>
         : <>{icon === 'play'

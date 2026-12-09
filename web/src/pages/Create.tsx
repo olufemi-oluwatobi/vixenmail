@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode, CSSProperties } from 'react';
 import { capi, link } from '../api';
-import { clerk, signIn } from '../clerk';
+import { ask, signedIn } from '../clerk';
 import { Intro } from './Intro';
 import { GameArt } from '../design/GameArt';
 import { MediaSlot, Picked } from '../Media';
@@ -35,7 +35,7 @@ const Field = ({ title, hint, children }: { title: string; hint?: string; childr
 export function Create({ kind }: { kind: string | null }) {
   const art = kindOf(kind);
   const K = KINDS[art];
-  const [ready, setReady] = useState(false); const [me, setMe] = useState<{ name?: string } | null>(null);
+  const [authed, setAuthed] = useState(false); const [me, setMe] = useState<{ name?: string } | null>(null);
   const [step, setStep] = useState(1);
   const [qs, setQs] = useState<Q[]>([{ prompt: K.prompt, options: K.options.length ? K.options : ['', ''], answer: '', kind: K.kind }]);
   const [prizeMedia, setPrizeMedia] = useState<Picked>(null); const [cover, setCover] = useState<Picked>(null);
@@ -46,13 +46,10 @@ export function Create({ kind }: { kind: string | null }) {
   const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [done, setDone] = useState<string | null>(null);
   const setQ = (i: number, p: Partial<Q>) => setQs(qs.map((q, j) => (j === i ? { ...q, ...p } : q)));
 
-  // Creators sign in before building, so uploads and publishing just work.
-  useEffect(() => { (async () => {
-    const c = await clerk();
-    if (!c) return setErr('Sign-in is not available right now. Try again in a minute.');
-    if (!c.session) return signIn(location.pathname + location.search).catch((e) => setErr(e.message));
-    const r = await capi('/me'); if (r.ok) setMe(r.data); setReady(true);
-  })(); }, []);
+  // Anyone can build. Sign-in is asked for only when uploading or publishing.
+  const loadMe = async () => { setAuthed(true); const r = await capi('/me'); if (r.ok) setMe(r.data); };
+  useEffect(() => { signedIn().then((ok) => { if (ok) loadMe(); }); }, []);
+  const needSignIn = authed ? undefined : () => { ask().then((ok) => { if (ok) loadMe(); }); };
 
   const questions = (): any[] => art === 'outfit'
     ? [{ kind: 'pick', prompt: `What color is my ${piece.toLowerCase()}?`, answer: color, options: color ? pollFor(color) : [] }, ...qs.slice(1)]
@@ -66,6 +63,7 @@ export function Create({ kind }: { kind: string | null }) {
   };
   const next2 = () => { if (!prizeMedia && !prize.title.trim()) return setErr('Add the prize, a photo or video, or at least its name.'); setErr(''); setStep(3); scrollTo(0, 0); };
   const publish = async () => {
+    if (!authed) { if (!(await ask())) return; await loadMe(); }
     const list = questions(); setErr(''); setBusy(true);
     const d = await capi('/games', {
       title: list[0].prompt, art, cover_url: cover?.url, winner_note: note, ends_at: Math.floor(Date.now() / 1000) + days * 86400,
@@ -92,8 +90,6 @@ export function Create({ kind }: { kind: string | null }) {
     <button style={u.btnPink} disabled={busy} onClick={onClick}>{label}</button></div>);
   const body: CSSProperties = { padding: '8px 20px 24px', display: 'flex', flexDirection: 'column', gap: 28 };
 
-  if (!ready) return (<div style={{ ...u.page, justifyContent: 'center', alignItems: 'center', padding: 24 }}>{err ? <div style={u.err}>{err}</div> : <span style={u.lead}>Signing you in…</span>}</div>);
-
   if (done) return (<div style={u.page}>
     <div style={{ position: 'relative', height: 220 }}>{cover && !cover.video ? <img src={cover.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <GameArt kind={art} h="220px" />}</div>
     <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 8 }}><span style={{ ...u.eyebrow, color: u.C.pink }}>IT'S LIVE</span><h1 style={{ margin: 0, font: `700 28px/1.15 ${u.serif}` }}>{questions()[0].prompt}</h1><p style={u.lead}>Share the link anywhere you post. Fans play with just a name.</p></div>
@@ -108,7 +104,7 @@ export function Create({ kind }: { kind: string | null }) {
   if (step === 1) return (<div style={u.page}>
     {Top({ title: 'Your game', onBack: () => history.back() })}
     <div style={body}>
-      <Field title="Game photo" hint={`${K.photo}. This is the first thing fans see.`}><MediaSlot value={cover} onChange={setCover} height={220} icon="photo" label="Tap to add a photo" video={false} /></Field>
+      <Field title="Game photo" hint={`${K.photo}. This is the first thing fans see.`}><MediaSlot needSignIn={needSignIn} value={cover} onChange={setCover} height={220} icon="photo" label="Tap to add a photo" video={false} /></Field>
       {art === 'outfit' ? <>
         <Field title="What are you guessing?"><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{PIECES.map((p) => <button key={p} type="button" style={u.chip(piece === p)} onClick={() => setPiece(p)}>{p}</button>)}</div></Field>
         <Field title="Its real color" hint="Hidden from fans until time is up."><div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 14 }}>{COLORS.map(([n, hex]) => <button key={n} type="button" aria-label={n} onClick={() => setColor(n)} style={{ aspectRatio: '1', borderRadius: '50%', border: 0, background: hex, cursor: 'pointer', boxShadow: n === color ? `0 0 0 3px ${u.C.bg}, 0 0 0 6px ${u.C.pink}` : 'inset 0 0 0 2px rgba(255,255,255,.1)' }} />)}</div></Field>
@@ -131,7 +127,7 @@ export function Create({ kind }: { kind: string | null }) {
   if (step === 2) return (<div style={u.page}>
     {Top({ title: 'The prize', onBack: () => { setErr(''); setStep(1); } })}
     <div style={body}>
-      <Field title="What winners get" hint="A photo or video only winners can open."><MediaSlot value={prizeMedia} onChange={setPrizeMedia} height={240} icon="play" label="Tap to add the prize" /></Field>
+      <Field title="What winners get" hint="A photo or video only winners can open."><MediaSlot needSignIn={needSignIn} value={prizeMedia} onChange={setPrizeMedia} height={240} icon="play" label="Tap to add the prize" /></Field>
       <Field title="Call it something"><input style={u.input} placeholder="e.g. Private video" value={prize.title} onChange={(e) => setPrize({ ...prize, title: e.target.value })} /></Field>
       {qs.length > 1 && art !== 'outfit' && <Field title="Who wins it"><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button type="button" style={u.chip(rule === 'all')} onClick={() => setRule('all')}>All {qs.length} right</button>{Array.from({ length: qs.length - 1 }, (_, n) => n + 1).map((n) => <button key={n} type="button" style={u.chip(rule === 'min' && min === n)} onClick={() => { setRule('min'); setMin(n); }}>{n}+ right</button>)}</div></Field>}
       <Field title="A note for winners" hint="Shows above their prize. Optional."><textarea rows={3} style={{ ...u.input, resize: 'none', lineHeight: 1.45 }} placeholder="You got it! Here's something just for you." value={note} onChange={(e) => setNote(e.target.value)} /></Field>
