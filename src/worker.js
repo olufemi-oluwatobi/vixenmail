@@ -114,8 +114,7 @@ async function handle(req, env) {
     if (!g || now() >= g.ends_at) return err(409, 'closed');
     if (await playerFrom(req, env, g.id)) return err(409, 'already_played');
     const b = await req.json().catch(() => ({}));
-    const name = str(String(b.name || '').trim(), 60);
-    if (!name) return err(422, 'name_required');
+    const name = str(String(b.name || '').trim(), 60) || '';
     const qs = await all(env, 'SELECT id, answer FROM questions WHERE game_id = ? ORDER BY position', g.id);
     const picks = b.picks || {};
     if (qs.some((q) => !String(picks[q.id] ?? '').trim())) return err(422, 'answer_every_question');
@@ -131,6 +130,17 @@ async function handle(req, env) {
     return json({ correct: result.correct, total: result.total }, 201, { 'set-cookie': `play_token=${tok}; Path=/api/g/${g.id}; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000` });
   }
 
+  // Winners add their name to open the prize, so the creator knows who won.
+  if ((mt = path.match(/^\/api\/g\/([^/]+)\/name$/)) && m === 'POST') {
+    const p = await playerFrom(req, env, mt[1]);
+    if (!p) return err(401, 'play_first');
+    const b = await req.json().catch(() => ({}));
+    const name = str(String(b.name || '').trim(), 60);
+    if (!name) return err(422, 'name_required');
+    await env.DB.prepare('UPDATE players SET name = ?, platform = ?, username = ? WHERE id = ?').bind(name, str(b.platform, 30), str(b.username, 60), p.id).run();
+    return json({ ok: true });
+  }
+
   // Prize wall: winners see only their own prizes; the creator sees every grant.
   if ((mt = path.match(/^\/api\/g\/([^/]+)\/prizes$/)) && m === 'GET') {
     const g = await env.DB.prepare('SELECT id, title, winner_note, status FROM games WHERE id = ?').bind(mt[1]).first();
@@ -142,7 +152,11 @@ async function handle(req, env) {
     const rows = await all(env, `SELECT DISTINCT pr.id, pr.title, pr.image_url, pr.description, pr.link, pr.code FROM prize_grants gr JOIN prizes pr ON pr.id = gr.prize_id
       WHERE pr.game_id = ? AND (? = 1 OR gr.player_id = ?)`, g.id, isCreator ? 1 : 0, p?.id ?? '');
     const won = !isCreator && rows.length > 0;
-    return json({ game: { id: g.id, title: g.title, note: won || isCreator ? g.winner_note : null }, won, correct: p?.correct ?? null, total: p?.total ?? null, prizes: rows });
+    const needsName = won && !p.name;
+    const picks = p ? (await all(env, 'SELECT q.prompt, k.value FROM picks k JOIN questions q ON q.id = k.question_id WHERE k.player_id = ? ORDER BY q.position', p.id)) : [];
+    const teaser = needsName ? (await all(env, 'SELECT title, image_url FROM prizes WHERE game_id = ? LIMIT 1', g.id))[0] : null;
+    return json({ game: { id: g.id, title: g.title, note: (won && !needsName) || isCreator ? g.winner_note : null }, won, needs_name: needsName,
+      correct: p?.correct ?? null, total: p?.total ?? null, picks, teaser, prizes: needsName ? [] : rows });
   }
 
   // After the game: the creator's other live games, then others.

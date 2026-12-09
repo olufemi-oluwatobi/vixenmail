@@ -1,3 +1,9 @@
 *{box-sizing:border-box}body{margin:0;background:#120A1A;color:#fff;font-family:Inter,sans-serif}
 a{color:#FF4FA3}a:hover{color:#FF7DBB}button:disabled{opacity:.5}
 input,textarea{outline:none;font-family:Inter,sans-serif}input::placeholder,textarea::placeholder{color:#8F7FA8}
+@keyframes vg-fall{0%{transform:translateY(-10vh) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
+@keyframes vg-pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+@keyframes vg-up{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes vg-unblur{0%{filter:blur(24px);transform:scale(1.15)}100%{filter:none;transform:none}}
+@keyframes vg-shake{0%,100%{transform:rotate(-8deg)}25%{transform:rotate(-14deg)}75%{transform:rotate(-2deg)}}
+.vg-up{animation:vg-up .5s ease-out both}.vg-pop{animation:vg-pop .55s cubic-bezier(.2,1.4,.4,1) both}

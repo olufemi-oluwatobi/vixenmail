@@ -74,6 +74,12 @@ test('fan plays once and sees the result at once; a right answer opens the prize
   assert.deepEqual(await ra.json(), { correct: 2, total: 2 });
   const ada = ra.headers.get('set-cookie').split(';')[0];
   assert.equal((await call('POST', `/api/g/${gid}/guess`, { name: 'Ada', picks: { [q1]: 'blue', [q2]: '1' } }, { cookie: ada })).status, 409, 'one play each');
+  const anon = await call('POST', `/api/g/${gid}/guess`, { picks: { [q1]: 'Pink', [q2]: '3' } });
+  const anonC = anon.headers.get('set-cookie').split(';')[0];
+  const locked = await (await call('GET', `/api/g/${gid}/prizes`, null, { cookie: anonC })).json();
+  assert.equal(locked.won, true); assert.equal(locked.needs_name, true); assert.equal(locked.prizes.length, 0, 'prize waits for a name');
+  await call('POST', `/api/g/${gid}/name`, { name: 'Cy' }, { cookie: anonC });
+  assert.equal((await (await call('GET', `/api/g/${gid}/prizes`, null, { cookie: anonC })).json()).prizes.length, 2);
   const wa = await (await call('GET', `/api/g/${gid}/prizes`, null, { cookie: ada })).json();
   assert.equal(wa.won, true); assert.equal(wa.game.note, 'You nailed it');
   assert.deepEqual(wa.prizes.map((p) => p.title).sort(), ['Bonus clip', 'Signed photo']);
@@ -82,7 +88,7 @@ test('fan plays once and sees the result at once; a right answer opens the prize
   const wb = await (await call('GET', `/api/g/${gid}/prizes`, null, { cookie: bo })).json();
   assert.equal(wb.won, false); assert.equal(wb.prizes.length, 0); assert.equal(wb.game.note, null);
   const board = await (await call('GET', `/api/games/${gid}/leaderboard`, null, A)).json();
-  assert.deepEqual(board.players.map((p) => [p.name, p.correct, p.prizes_won]), [['Ada', 2, 2], ['Bo', 0, 0]]);
+  assert.deepEqual(board.players.map((p) => [p.name, p.correct, p.prizes_won]), [['Ada', 2, 2], ['Cy', 2, 2], ['Bo', 0, 0]]);
   await env.DB.prepare('UPDATE games SET ends_at=? WHERE id=?').bind(t0() - 1, gid).run();
   assert.equal((await call('POST', `/api/g/${gid}/guess`, { name: 'Cy', picks: { [q1]: 'Pink', [q2]: '3' } })).status, 409, 'timer over: no more plays');
   assert.ok((await closeDue(env)) >= 1);
