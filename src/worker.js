@@ -7,6 +7,7 @@ const err = (status, code, extra = {}) => json({ error: code, ...extra }, status
 const now = () => Math.floor(Date.now() / 1000);
 const id = () => crypto.randomUUID();
 const str = (v, max) => (v == null || v === '' ? null : String(v).slice(0, max));
+const ARTS = ['card', 'number', 'hunt', 'color', 'draw', 'lie', 'about', 'pong', 'outfit'];
 const httpUrl = (v) => { const s = str(v, 1000); if (!s) return null; try { const u = new URL(s); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null; } catch { return null; } };
 
 async function sha256(text) {
@@ -86,14 +87,14 @@ async function handle(req, env) {
 
   // ---- fan ----
   if ((mt = path.match(/^\/api\/g\/([^/]+)$/)) && m === 'GET') {
-    const g = await env.DB.prepare("SELECT g.id, g.title, g.status, g.ends_at, g.cover_url, g.blurb, c.name AS creator_name FROM games g JOIN creators c ON c.id = g.creator_id WHERE g.id = ? AND g.status IN ('live','closed')").bind(mt[1]).first();
+    const g = await env.DB.prepare("SELECT g.id, g.title, g.status, g.ends_at, g.cover_url, g.blurb, g.art, c.name AS creator_name FROM games g JOIN creators c ON c.id = g.creator_id WHERE g.id = ? AND g.status IN ('live','closed')").bind(mt[1]).first();
     if (!g) return err(404, 'not_found');
     const qs = await all(env, 'SELECT id, kind, prompt, options_json FROM questions WHERE game_id = ? ORDER BY position', g.id);
     const teasers = await all(env, 'SELECT title, image_url FROM prizes WHERE game_id = ?', g.id);
     const count = await env.DB.prepare('SELECT COUNT(*) AS n FROM players WHERE game_id = ?').bind(g.id).first();
     // Answers, prize contents and other players are never sent to fans.
     return json({
-      id: g.id, title: g.title, status: g.status, ends_at: g.ends_at, cover_url: g.cover_url, blurb: g.blurb,
+      id: g.id, title: g.title, status: g.status, ends_at: g.ends_at, cover_url: g.cover_url, blurb: g.blurb, art: g.art || 'card',
       creator_name: g.creator_name || 'Your creator', players: count.n, joined: !!(await playerFrom(req, env, g.id)),
       questions: qs.map((q) => ({ id: q.id, kind: q.kind, prompt: q.prompt, options: q.options_json ? JSON.parse(q.options_json) : null })),
       prize_teasers: teasers,
@@ -144,7 +145,7 @@ async function handle(req, env) {
   if ((mt = path.match(/^\/api\/g\/([^/]+)\/more$/)) && m === 'GET') {
     const g = await env.DB.prepare('SELECT creator_id FROM games WHERE id = ?').bind(mt[1]).first();
     if (!g) return err(404, 'not_found');
-    const base = "SELECT id, title, ends_at FROM games WHERE status = 'live' AND id != ? AND ends_at > ?";
+    const base = "SELECT id, title, ends_at, art FROM games WHERE status = 'live' AND id != ? AND ends_at > ?";
     return json({
       creator: await all(env, base + ' AND creator_id = ? ORDER BY ends_at LIMIT 6', mt[1], now(), g.creator_id),
       recommended: await all(env, base + ' AND creator_id != ? ORDER BY published_at DESC LIMIT 6', mt[1], now(), g.creator_id),
@@ -170,7 +171,7 @@ async function handle(req, env) {
   }
 
   if (m === 'GET' && path === '/api/games') {
-    return json({ games: await all(env, `SELECT g.id, g.title, g.status, g.ends_at, (SELECT COUNT(*) FROM players p WHERE p.game_id = g.id) AS players
+    return json({ games: await all(env, `SELECT g.id, g.title, g.status, g.ends_at, g.art, (SELECT COUNT(*) FROM players p WHERE p.game_id = g.id) AS players
       FROM games g WHERE g.creator_id = ? ORDER BY g.created_at DESC`, c.id) });
   }
 
@@ -179,8 +180,8 @@ async function handle(req, env) {
     const problems = validateDraft({ title: b.title, endsAt: b.ends_at, questions: b.questions, prizes: b.prizes }, now());
     if (problems.length) return err(422, 'invalid', { problems });
     const gid = id(), qIds = [];
-    const stmts = [env.DB.prepare('INSERT INTO games (id, creator_id, title, status, ends_at, cover_url, blurb, winner_note, created_at) VALUES (?,?,?,?,?,?,?,?,?)')
-      .bind(gid, c.id, b.title.trim(), 'draft', b.ends_at, httpUrl(b.cover_url), str(b.blurb, 300), str(b.winner_note, 500), now())];
+    const stmts = [env.DB.prepare('INSERT INTO games (id, creator_id, title, status, ends_at, cover_url, blurb, winner_note, art, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .bind(gid, c.id, b.title.trim(), 'draft', b.ends_at, httpUrl(b.cover_url), str(b.blurb, 300), str(b.winner_note, 500), ARTS.includes(b.art) ? b.art : 'card', now())];
     b.questions.forEach((q, i) => {
       const qid = id(); qIds.push(qid);
       const opts = q.kind === 'pick' && Array.isArray(q.options) ? q.options.map((o) => String(o).slice(0, 80)).slice(0, 12) : null;

@@ -1,0 +1,23 @@
+// Style tokens taken from the design boards.
+import type { CSSProperties as S } from 'react';
+export const C = { bg: '#120A1A', s: '#1F1530', s2: '#2B1D40', mut: '#C4B5DA', pink: '#FF4FA3', pinkD: '#B8296F', vio: '#9B6BFF', ink: '#1A0B14', white: '#FFFFFF' };
+export const serif = "'Libre Baskerville', serif";
+export const page: S = { width: '100%', maxWidth: 430, margin: '0 auto', minHeight: '100vh', boxSizing: 'border-box', background: C.bg, color: C.white, fontFamily: 'Inter, sans-serif', padding: '0 0 48px', display: 'flex', flexDirection: 'column', gap: 16 };
+export const section: S = { margin: '0 16px', background: C.s, borderRadius: 28, padding: '22px 20px', display: 'flex', flexDirection: 'column', gap: 16 };
+export const num = (bg: string): S => ({ width: 36, height: 36, borderRadius: 12, background: bg, color: C.ink, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' });
+export const h2: S = { margin: 0, fontSize: 19, fontWeight: 800 };
+export const h1: S = { margin: 0, font: `700 32px/1.15 ${serif}` };
+export const lead: S = { margin: 0, fontSize: 15, lineHeight: 1.5, color: C.mut };
+export const label: S = { display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13, fontWeight: 800, color: C.mut };
+export const input: S = { background: C.s2, border: 0, borderRadius: 16, padding: 16, color: C.white, font: '600 16px Inter, sans-serif', outline: 'none', width: '100%', boxSizing: 'border-box' };
+export const small: S = { fontSize: 13, color: C.mut, lineHeight: 1.45 };
+export const eyebrow: S = { fontWeight: 800, fontSize: 12, letterSpacing: '.14em', color: C.mut };
+export const btnWhite: S = { background: C.white, color: C.ink, border: 0, font: '800 16px Inter, sans-serif', letterSpacing: '.06em', borderRadius: 20, padding: 19, boxShadow: `0 6px 0 ${C.mut}`, cursor: 'pointer', width: '100%' };
+export const btnPink: S = { ...btnWhite, background: C.pink, boxShadow: `0 6px 0 ${C.pinkD}` };
+export const btnGhost: S = { ...btnWhite, background: C.s2, color: C.white, boxShadow: 'none' };
+export const chip = (on: boolean): S => ({ height: 56, border: 0, borderRadius: 18, background: on ? C.pink : C.s2, color: on ? C.ink : C.white, font: '800 15px Inter, sans-serif', boxShadow: on ? `0 5px 0 ${C.pinkD}` : 'none', cursor: 'pointer', padding: '0 10px' });
+export const opt = (on: boolean): S => ({ minHeight: 84, border: 0, borderRadius: 22, background: on ? C.pink : C.s, color: on ? C.ink : C.white, font: '800 16px Inter, sans-serif', display: 'flex', alignItems: 'center', gap: 12, padding: '0 16px', boxShadow: on ? `0 6px 0 ${C.pinkD}` : 'none', cursor: 'pointer', textAlign: 'left' });
+export const stat: S = { background: C.s, borderRadius: 18, padding: '14px 8px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 2 };
+export const statB: S = { font: `700 22px ${serif}` };
+export const err: S = { background: '#3a1030', color: '#ffb3d6', borderRadius: 14, padding: '12px 14px', fontSize: 14 };
+export const back: S = { width: 44, height: 44, borderRadius: 14, background: 'rgba(18,10,26,.55)', display: 'flex', alignItems: 'center', justifyContent: 'center' };

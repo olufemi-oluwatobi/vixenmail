@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 export function memoryD1(migrationFile) {
   const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(migrationFile, 'utf8'));
+  for (const f of [].concat(migrationFile)) db.exec(readFileSync(f, 'utf8'));
   const prep = (sql) => {
     const run = (args) => {
       const stmt = db.prepare(sql);

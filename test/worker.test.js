@@ -6,7 +6,7 @@ import { memoryD1 } from './d1.js';
 
 const DAY = 86400, ORIGIN = 'https://x.test', HOST = 'clerk.x.test';
 const pk = 'pk_test_' + Buffer.from(HOST + '$').toString('base64');
-const env = { DB: memoryD1('migrations/0001_init.sql'), CLERK_PUBLISHABLE_KEY: pk, BACHS_SECRET_KEY: 'sk', BACHS_WEBHOOKS_SECRET: 'whsec' };
+const env = { DB: memoryD1(['migrations/0001_init.sql', 'migrations/0002_art.sql']), CLERK_PUBLISHABLE_KEY: pk, BACHS_SECRET_KEY: 'sk', BACHS_WEBHOOKS_SECRET: 'whsec' };
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k1' };
 const b64u = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
