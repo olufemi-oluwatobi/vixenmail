@@ -10,7 +10,7 @@ export async function api(path: string, body?: Json, method?: string, auth = fal
 /** creator API call: sends the Clerk session token */
 export const capi = (path: string, body?: Json, method?: string) => api(path, body, method, true);
 export const left = (ends: number) => { const s = Math.max(0, ends - Math.floor(Date.now() / 1000)); const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
-export const link = (id: string) => `${location.origin}/#/g/${id}`;
+export const link = (id: string) => `${location.origin}/g/${id}`;
 /** uploads a photo or video for the signed-in creator; returns its address */
 export async function upload(file: File): Promise<string> {
   const t = await token();

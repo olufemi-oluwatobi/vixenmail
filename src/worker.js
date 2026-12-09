@@ -260,7 +260,7 @@ async function handle(req, env) {
     const pv = provider(env);
     if (!pv) return err(503, 'payments_off');
     const r = await pv.checkout(env, { id: id(), creator_id: c.id, email: c.email, amount_cents: PLAN_PRICE_CENTS, title: 'VixenGames 30 days',
-      success_url: `${url.origin}/#/dashboard?paid=1`, cancel_url: `${url.origin}/#/dashboard` });
+      success_url: `${url.origin}/dashboard?paid=1`, cancel_url: `${url.origin}/dashboard` });
     return json({ url: r.url });
   }
 

@@ -4,15 +4,16 @@ import { GameArt } from '../design/GameArt';
 import { KINDS, kindOf, hexOf } from '../kinds';
 import { Shown } from '../Media';
 import * as u from '../ui';
+import { Intro } from './Intro';
 
-type Step = 'play' | 'join' | 'locked' | 'result';
+type Step = 'intro' | 'play' | 'join' | 'locked' | 'result';
 const PLATFORMS = ['X', 'Instagram', 'TikTok', 'OnlyFans', 'Fansly', 'Other'];
 const play = <svg width="20" height="20" viewBox="0 0 24 24" fill="#1A0B14" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
 const share = <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>;
 
 export function Fan({ id }: { id: string }) {
   const [g, setG] = useState<Json>(null); const [missing, setMissing] = useState(false);
-  const [step, setStep] = useState<Step>('play'); const [picks, setPicks] = useState<Record<string, string>>({});
+  const [step, setStep] = useState<Step>('intro'); const [picks, setPicks] = useState<Record<string, string>>({});
   const [f, setF] = useState({ name: '', platform: '', username: '', email: '' }); const [err, setErr] = useState('');
   const [wall, setWall] = useState<Json>(null); const [more, setMore] = useState<Json>(null); const [copied, setCopied] = useState(false);
 
@@ -26,7 +27,7 @@ export function Fan({ id }: { id: string }) {
   const join = async () => { setErr(''); if (!f.name.trim()) return setErr('Add your name so you can win.'); const r = await api(`/g/${id}/play`, f); if (!r.ok) return setErr('Could not join. The game may have ended.'); setG({ ...g, joined: true }); send(); };
   const doShare = async () => { const url = link(id); try { if (navigator.share) await navigator.share({ title: g.title, url }); else { await navigator.clipboard.writeText(url); setCopied(true); } } catch { /* cancelled */ } };
 
-  if (missing) return (<div style={{ ...u.page, justifyContent: 'center', padding: 24 }}><h1 style={u.h1}>This game is not available.</h1><a href="#/"><button style={u.btnPink}>MAKE YOUR OWN GAME</button></a></div>);
+  if (missing) return (<div style={{ ...u.page, justifyContent: 'center', padding: 24 }}><h1 style={u.h1}>This game is not available.</h1><a href="/"><button style={u.btnPink}>MAKE YOUR OWN GAME</button></a></div>);
   if (!g) return <div style={u.page} />;
   const art = kindOf(g.art), K = KINDS[art];
   const prize = g.prize_teasers?.[0];
@@ -54,7 +55,7 @@ export function Fan({ id }: { id: string }) {
 
   const MoreGames = () => more && (<>{[['MORE FROM ' + g.creator_name.toUpperCase(), more.creator], ['MORE GAMES TO PLAY', more.recommended]].map(([t, list]: any) => list.length > 0 && (
     <div key={t} style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 10 }}><span style={u.eyebrow}>{t}</span>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>{list.map((x: Json) => <a key={x.id} href={'#/g/' + x.id} style={{ background: u.C.s, borderRadius: 22, overflow: 'hidden', color: '#FFFFFF', textDecoration: 'none' }}><GameArt kind={kindOf(x.art)} h="110px" /><div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}><span style={{ fontWeight: 800, fontSize: 14 }}>{x.title}</span><span style={u.small}>{left(x.ends_at)} left</span></div></a>)}</div></div>))}</>);
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>{list.map((x: Json) => <a key={x.id} href={'/g/' + x.id} style={{ background: u.C.s, borderRadius: 22, overflow: 'hidden', color: '#FFFFFF', textDecoration: 'none' }}><GameArt kind={kindOf(x.art)} h="110px" /><div style={{ padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 2 }}><span style={{ fontWeight: 800, fontSize: 14 }}>{x.title}</span><span style={u.small}>{left(x.ends_at)} left</span></div></a>)}</div></div>))}</>);
 
   if (step === 'result') {
     const won = wall?.won;
@@ -72,9 +73,11 @@ export function Fan({ id }: { id: string }) {
           </div></section>)}
       </> : <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 8, textAlign: 'center' }}><span style={u.eyebrow}>NOT THIS TIME</span><h1 style={u.h1}>So close.</h1><p style={u.lead}>{g.joined ? 'Your guess missed this one. Try another game.' : 'This game has ended. Try another one.'}</p></div>}
       <MoreGames />
-      <div style={{ padding: '0 20px' }}><a href="#/"><button style={u.btnGhost}>MAKE YOUR OWN GAME</button></a></div>
+      <div style={{ padding: '0 20px' }}><a href="/"><button style={u.btnGhost}>MAKE YOUR OWN GAME</button></a></div>
     </div>);
   }
+
+  if (step === 'intro') return <Intro g={{ ...g, questions: g.questions.length, prize: prize ? { title: prize.title, image_url: prize.image_url } : null }} onStart={() => (g.status === 'closed' ? result() : setStep('play'))} />;
 
   if (step === 'locked') return (<div style={u.page}><Hero h={300} /><Stats />
     <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 8, textAlign: 'center' }}><span style={{ ...u.eyebrow, color: u.C.pink }}>LOCKED IN</span><h1 style={u.h1}>You're in.</h1>
@@ -82,7 +85,7 @@ export function Fan({ id }: { id: string }) {
     <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 12 }}><button style={u.btnWhite} onClick={doShare}>{copied ? 'LINK COPIED' : 'SHARE THE GAME'}</button></div>
   </div>);
 
-  return (<div style={u.page}><Hero h={360} /><Stats />
+  return (<div style={u.page}><Hero h={240} /><Stats />
     <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 6 }}><span style={u.eyebrow}>{K.name.toUpperCase()}</span><h1 style={{ margin: 0, font: `700 30px/1.2 ${u.serif}` }}>{g.title}</h1>{g.blurb && <p style={u.lead}>{g.blurb}</p>}</div>
     <div id="guess" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {g.questions.map((q: Json, i: number) => (<div key={q.id} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

@@ -8,7 +8,7 @@ import * as u from '../ui';
 export function Dashboard() {
   const [me, setMe] = useState<Json>(null); const [games, setGames] = useState<Json[]>([]); const [err, setErr] = useState('');
   const [open, setOpen] = useState<string | null>(null); const [board, setBoard] = useState<Json[]>([]); const [note, setNote] = useState(''); const [name, setName] = useState(''); const [copied, setCopied] = useState('');
-  const paid = location.hash.includes('paid=1');
+  const paid = location.search.includes('paid=1');
   useEffect(() => { (async () => {
     const c = await clerk();
     if (!c) return setErr('Sign-in is not available right now. Try again in a minute.');
@@ -25,7 +25,7 @@ export function Dashboard() {
 
   return (<div style={{ ...u.page, paddingTop: 20, gap: 20 }}>
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px' }}>
-      <a href="#/" style={{ font: `700 22px ${u.serif}`, color: '#FFFFFF', textDecoration: 'none' }}>Vixen<span style={{ color: u.C.pink }}>Games</span></a>
+      <a href="/" style={{ font: `700 22px ${u.serif}`, color: '#FFFFFF', textDecoration: 'none' }}>Vixen<span style={{ color: u.C.pink }}>Games</span></a>
       {me && <button onClick={signOut} style={{ color: '#FFFFFF', background: u.C.s, border: 0, fontWeight: 800, fontSize: 14, borderRadius: 14, padding: '12px 16px', cursor: 'pointer' }}>Sign out</button>}
     </div>
     {err && <div style={{ ...u.err, margin: '0 20px' }}>{err}</div>}
@@ -35,11 +35,11 @@ export function Dashboard() {
       {paid && <section style={{ ...u.section, background: '#1d3a2b' }}>Payment received. Your 30 days are active.</section>}
       {!me.name && <section style={u.section}><h2 style={u.h2}>What should fans call you?</h2><input style={u.input} placeholder="Creator name" value={name} onChange={(e) => setName(e.target.value)} /><button style={u.btnPink} onClick={saveName}>SAVE</button></section>}
       <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <a href="#/games"><button style={u.btnPink}>CREATE A GAME</button></a>
+        <a href="/games"><button style={u.btnPink}>CREATE A GAME</button></a>
         {!me.active && me.free_left === 0 && <button style={u.btnWhite} onClick={pay}>UNLIMITED GAMES · $15 / 30 DAYS</button>}
       </div>
       {games.map((g) => (<section key={g.id} style={{ ...u.section, padding: 0, overflow: 'hidden', gap: 0 }}>
-        <a href={'#/g/' + g.id} style={{ display: 'block', height: 120 }}><GameArt kind={kindOf(g.art)} h="120px" /></a>
+        <a href={'/g/' + g.id} style={{ display: 'block', height: 120 }}><GameArt kind={kindOf(g.art)} h="120px" /></a>
         <div style={{ padding: '18px 20px 20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'baseline' }}><span style={{ fontWeight: 800, fontSize: 17 }}>{g.title}</span><span style={{ ...u.eyebrow, color: g.status === 'live' ? u.C.pink : u.C.mut }}>{g.status.toUpperCase()}</span></div>
           <span style={u.small}>{g.players} playing{g.status === 'live' ? ` · ${left(g.ends_at)} left` : ''}</span>

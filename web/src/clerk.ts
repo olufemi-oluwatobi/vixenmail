@@ -1,3 +1,4 @@
+import { go } from './nav';
 // Creator sign-in with Clerk. Clerk's script loads from the instance's Frontend API host.
 interface ClerkJS {
   load: (o?: object) => Promise<void>;
@@ -25,5 +26,5 @@ export function clerk(): Promise<ClerkJS | null> {
   })().catch(() => { loading = null; return null; }));
 }
 export async function token(): Promise<string | null> { return (await (await clerk())?.session?.getToken()) ?? null; }
-export async function signIn(back = '/#/dashboard') { const c = await clerk(); if (!c) throw new Error('Sign-in is not available right now.'); const u = location.origin + back; await c.redirectToSignIn({ signInForceRedirectUrl: u, signUpForceRedirectUrl: u }); }
-export async function signOut() { await (await clerk())?.signOut(); location.hash = '/'; }
+export async function signIn(back = '/dashboard') { const c = await clerk(); if (!c) throw new Error('Sign-in is not available right now.'); const u = location.origin + back; await c.redirectToSignIn({ signInForceRedirectUrl: u, signUpForceRedirectUrl: u }); }
+export async function signOut() { await (await clerk())?.signOut(); go('/'); }

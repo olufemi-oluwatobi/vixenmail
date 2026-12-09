@@ -9,10 +9,10 @@ export function LiveTiles() {
   const [games, setGames] = useState<Json[] | null>(null);
   useEffect(() => { api('/live').then((r) => setGames(r.ok ? r.data.games : [])); }, []);
   if (games === null) return <div style={{ height: 200 }} />;
-  if (games.length === 0) return (<a href="#/games" style={{ textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: 24, padding: '22px 20px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+  if (games.length === 0) return (<a href="/games" style={{ textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: 24, padding: '22px 20px', display: 'flex', flexDirection: 'column', gap: 6 }}>
     <span style={{ fontWeight: 800, fontSize: 16 }}>No live games yet</span><span style={{ fontSize: 14, color: '#C4B5DA' }}>Be the first. Pick a game and set your prize.</span></a>);
   return (<div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
-    {games.map((g) => (<a key={g.id} href={'#/g/' + g.id} style={{ textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: 24, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    {games.map((g) => (<a key={g.id} href={'/g/' + g.id} style={{ textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: 24, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <div style={{ position: 'relative', height: 128 }}>
         {g.cover_url ? <Shown src={g.cover_url} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <GameArt kind={kindOf(g.art)} h="128px" />}
         <span style={{ position: 'absolute', left: 8, bottom: 8, display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(18,10,26,.72)', borderRadius: 999, padding: '3px 10px 3px 3px', fontSize: 12, fontWeight: 800 }}>

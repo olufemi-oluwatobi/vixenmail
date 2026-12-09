@@ -4,7 +4,7 @@ export function MainDesign() {
   return (<><div style={{width: '390px', minHeight: '1920px', boxSizing: 'border-box', background: '#120A1A', color: '#FFFFFF', fontFamily: 'Inter, sans-serif', padding: '20px 0 48px', display: 'flex', flexDirection: 'column', gap: '32px', overflow: 'hidden'}}>
   <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px'}}>
     <div style={{font: "700 22px 'Libre Baskerville', serif"}}>Vixen<span style={{color: '#FF4FA3'}}>Games</span></div>
-    <a href={'#/dashboard'} style={{color: '#FFFFFF', background: '#1F1530', textDecoration: 'none', fontWeight: '800', fontSize: '14px', borderRadius: '14px', padding: '12px 16px'}}>Sign in</a>
+    <a href={'/dashboard'} style={{color: '#FFFFFF', background: '#1F1530', textDecoration: 'none', fontWeight: '800', fontSize: '14px', borderRadius: '14px', padding: '12px 16px'}}>Sign in</a>
   </div>
 
   <div style={{position: 'relative', height: '250px'}}>
@@ -16,7 +16,7 @@ export function MainDesign() {
   <div style={{display: 'flex', flexDirection: 'column', gap: '14px', padding: '0 24px', textAlign: 'center', alignItems: 'center'}}>
     <h1 style={{margin: '0', font: "700 38px/1.12 'Libre Baskerville', serif"}}>Play games with your fans.</h1>
     <p style={{margin: '0', fontSize: '17px', lineHeight: '1.55', color: '#C4B5DA'}}>Post a game, set the prize, pick how long it runs. Everyone who guesses right gets the prize. You never read a comment.</p>
-    <a href={'#/games'} style={{alignSelf: 'stretch', textAlign: 'center', background: '#FF4FA3', color: '#1A0B14', textDecoration: 'none', fontWeight: '800', fontSize: '16px', letterSpacing: '.06em', borderRadius: '20px', padding: '19px', boxShadow: '0 6px 0 #B8296F', marginTop: '8px'}}>CREATE A GAME</a>
+    <a href={'/games'} style={{alignSelf: 'stretch', textAlign: 'center', background: '#FF4FA3', color: '#1A0B14', textDecoration: 'none', fontWeight: '800', fontSize: '16px', letterSpacing: '.06em', borderRadius: '20px', padding: '19px', boxShadow: '0 6px 0 #B8296F', marginTop: '8px'}}>CREATE A GAME</a>
   </div>
 
   <div style={{display: 'flex', flexDirection: 'column', gap: '10px', padding: '0 20px'}}>
@@ -37,12 +37,12 @@ export function MainDesign() {
   <div style={{display: 'flex', flexDirection: 'column', gap: '14px'}}>
     <div style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 20px'}}>
       <h2 style={{margin: '0', font: "700 22px 'Libre Baskerville', serif"}}>Games you can run</h2>
-      <a href={'#/games'} style={{fontWeight: '800', fontSize: '14px', textDecoration: 'none', padding: '8px 0'}}>See all 8</a>
+      <a href={'/games'} style={{fontWeight: '800', fontSize: '14px', textDecoration: 'none', padding: '8px 0'}}>See all 8</a>
     </div>
     <div style={{display: 'flex', gap: '12px', padding: '0 20px'}}>
-      <a href={'#/create?kind=lie'} style={{flex: 'none', width: '150px', textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '22px', overflow: 'hidden'}}><div style={{height: '120px'}}><GameArt kind="lie" h="120px" /></div><div style={{padding: '12px 14px 14px', fontWeight: '800', fontSize: '15px'}}>2 truths and a lie</div></a>
-      <a href={'#/create?kind=pong'} style={{flex: 'none', width: '150px', textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '22px', overflow: 'hidden'}}><div style={{height: '120px'}}><GameArt kind="pong" h="120px" /></div><div style={{padding: '12px 14px 14px', fontWeight: '800', fontSize: '15px'}}>Can I do it?</div></a>
-      <a href={'#/create?kind=draw'} style={{flex: 'none', width: '150px', textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '22px', overflow: 'hidden'}}><div style={{height: '120px'}}><GameArt kind="draw" h="120px" /></div><div style={{padding: '12px 14px 14px', fontWeight: '800', fontSize: '15px'}}>What am I drawing</div></a>
+      <a href={'/create?kind=lie'} style={{flex: 'none', width: '150px', textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '22px', overflow: 'hidden'}}><div style={{height: '120px'}}><GameArt kind="lie" h="120px" /></div><div style={{padding: '12px 14px 14px', fontWeight: '800', fontSize: '15px'}}>2 truths and a lie</div></a>
+      <a href={'/create?kind=pong'} style={{flex: 'none', width: '150px', textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '22px', overflow: 'hidden'}}><div style={{height: '120px'}}><GameArt kind="pong" h="120px" /></div><div style={{padding: '12px 14px 14px', fontWeight: '800', fontSize: '15px'}}>Can I do it?</div></a>
+      <a href={'/create?kind=draw'} style={{flex: 'none', width: '150px', textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '22px', overflow: 'hidden'}}><div style={{height: '120px'}}><GameArt kind="draw" h="120px" /></div><div style={{padding: '12px 14px 14px', fontWeight: '800', fontSize: '15px'}}>What am I drawing</div></a>
     </div>
   </div>
   <div style={{display: 'flex', flexDirection: 'column', gap: '14px', padding: '0 20px'}}>
