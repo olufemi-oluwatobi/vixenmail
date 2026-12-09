@@ -34,5 +34,6 @@ Not in v1: media uploads (prize and cover images are links), chat, bonus rounds.
 
 ## Deploys
 
-Every push to `main` runs `.github/workflows/deploy.yml`: tests, builds the app, applies D1 migrations and deploys the Worker.
-Add repo secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts + D1 edit) and `CLOUDFLARE_ACCOUNT_ID`.
+Cloudflare Workers Builds deploys every push to `main`.
+- Build command: `npm run build`
+- Deploy command: `npx wrangler d1 migrations apply vixengames --remote && npx wrangler deploy`
