@@ -32,7 +32,7 @@ const draft = (ends = t0() + DAY) => ({
   prizes: [{ title: 'Signed photo', rule: 'all', description: 'SECRET-DESC', code: 'SECRET-CODE', link: 'https://x.test/secret' }, { title: 'Bonus clip', question_index: 0 }],
 });
 const mkLive = async (ends) => { const d = await (await call('POST', '/api/games', draft(), A)).json(); await env.DB.prepare("UPDATE games SET status='live', ends_at=? WHERE id=?").bind(ends, d.id).run(); return d.id; };
-const join = async (gid, name = 'Ada') => (await call('POST', `/api/g/${gid}/play`, { name })).headers.get('set-cookie').split(';')[0];
+const join = async (gid, name = 'Ada') => { const qs = (await env.DB.prepare('SELECT id FROM questions WHERE game_id=?').bind(gid).all()).results; return (await call('POST', `/api/g/${gid}/guess`, { name, picks: Object.fromEntries(qs.map((q) => [q.id, 'x'])) })).headers.get('set-cookie').split(';')[0]; };
 const bachsHook = (body, secret = 'whsec') => { const raw = JSON.stringify(body), t = t0(); return worker.fetch(new Request(ORIGIN + '/api/webhooks/payments', { method: 'POST', body: raw, headers: { 'x-bachs-signature-v2': `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex')}` } }), env); };
 
 test('creator routes need a valid Clerk token', async () => {
@@ -64,26 +64,28 @@ test('checkout goes to Bachs; only a signed webhook credits, once', async () => 
   assert.ok(me.active_until - t0() <= 30 * DAY + 5 && me.active_until - t0() > 29 * DAY);
 });
 
-test('fan view leaks nothing; picks; close scores and grants; wall shows own prizes', async () => {
+test('fan plays once and sees the result at once; a right answer opens the prize; wrong sees nothing', async () => {
   const gid = await mkLive(t0() + 100);
   const fan = JSON.stringify(await (await call('GET', `/api/g/${gid}`)).json());
   assert.ok(!fan.includes('"answer"') && !fan.includes('SECRET'));
-  const ada = await join(gid), bo = await join(gid, 'Bo');
   const [q1, q2] = (await env.DB.prepare('SELECT id FROM questions WHERE game_id=? ORDER BY position').bind(gid).all()).results.map((r) => r.id);
-  assert.equal((await (await call('POST', `/api/g/${gid}/picks`, { picks: { [q1]: 'pink', [q2]: '3' } }, { cookie: ada })).json()).saved, 2);
-  await call('POST', `/api/g/${gid}/picks`, { picks: { [q1]: 'Blue' } }, { cookie: bo });
-  assert.equal((await call('GET', `/api/g/${gid}/prizes`, null, { cookie: ada })).status, 404, 'no wall before close');
-  await env.DB.prepare('UPDATE games SET ends_at=? WHERE id=?').bind(t0() - 1, gid).run();
-  assert.equal((await call('POST', `/api/g/${gid}/picks`, { picks: { [q1]: 'Blue' } }, { cookie: bo })).status, 409, 'late picks refused');
-  assert.ok((await closeDue(env)) >= 1);
-  assert.equal(await closeDue(env), 0, 'idempotent');
+  assert.equal((await call('POST', `/api/g/${gid}/guess`, { name: 'Ada', picks: { [q1]: 'pink' } })).status, 422, 'every question needs an answer');
+  const ra = await call('POST', `/api/g/${gid}/guess`, { name: 'Ada', picks: { [q1]: 'pink', [q2]: '3' } });
+  assert.deepEqual(await ra.json(), { correct: 2, total: 2 });
+  const ada = ra.headers.get('set-cookie').split(';')[0];
+  assert.equal((await call('POST', `/api/g/${gid}/guess`, { name: 'Ada', picks: { [q1]: 'blue', [q2]: '1' } }, { cookie: ada })).status, 409, 'one play each');
   const wa = await (await call('GET', `/api/g/${gid}/prizes`, null, { cookie: ada })).json();
   assert.equal(wa.won, true); assert.equal(wa.game.note, 'You nailed it');
   assert.deepEqual(wa.prizes.map((p) => p.title).sort(), ['Bonus clip', 'Signed photo']);
+  const rb = await call('POST', `/api/g/${gid}/guess`, { name: 'Bo', picks: { [q1]: 'Blue', [q2]: '9' } });
+  const bo = rb.headers.get('set-cookie').split(';')[0];
   const wb = await (await call('GET', `/api/g/${gid}/prizes`, null, { cookie: bo })).json();
   assert.equal(wb.won, false); assert.equal(wb.prizes.length, 0); assert.equal(wb.game.note, null);
   const board = await (await call('GET', `/api/games/${gid}/leaderboard`, null, A)).json();
   assert.deepEqual(board.players.map((p) => [p.name, p.correct, p.prizes_won]), [['Ada', 2, 2], ['Bo', 0, 0]]);
+  await env.DB.prepare('UPDATE games SET ends_at=? WHERE id=?').bind(t0() - 1, gid).run();
+  assert.equal((await call('POST', `/api/g/${gid}/guess`, { name: 'Cy', picks: { [q1]: 'Pink', [q2]: '3' } })).status, 409, 'timer over: no more plays');
+  assert.ok((await closeDue(env)) >= 1);
 });
 
 test('another creator cannot see your players; CSV neutralises formulas', async () => {

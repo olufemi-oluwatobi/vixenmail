@@ -51,7 +51,7 @@ export function Dashboard() {
             {board.length === 0 && <span style={u.small}>No players yet. Share the link.</span>}
             {board.map((p, i) => <div key={i} style={{ background: u.C.s2, borderRadius: 16, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', gap: 10 }}>
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}><span style={{ fontWeight: 800 }}>{p.name}</span><span style={u.small}>{[p.platform, p.username && '@' + p.username, p.email].filter(Boolean).join(' · ')}</span></span>
-              <span style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: 2 }}><span style={{ fontWeight: 800 }}>{p.correct ?? '–'}/{p.total ?? '–'}</span><span style={{ ...u.small, color: p.prizes_won ? u.C.pink : u.C.mut }}>{p.prizes_won ? 'Won' : g.status === 'closed' ? 'Missed' : 'Waiting'}</span></span></div>)}
+              <span style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: 2 }}><span style={{ fontWeight: 800 }}>{p.correct ?? '–'}/{p.total ?? '–'}</span><span style={{ ...u.small, color: p.prizes_won ? u.C.pink : u.C.mut }}>{p.prizes_won ? 'Won' : 'Missed'}</span></span></div>)}
             {board.length > 0 && <button style={{ ...u.chip(false), height: 44 }} onClick={() => csv(g.id)}>Export CSV</button>}
             <textarea rows={2} style={u.input} placeholder="Note winners see with their prize" value={note} onChange={(e) => setNote(e.target.value)} />
             <button style={{ ...u.chip(false), height: 44 }} onClick={() => saveNote(g.id)}>Save note</button>

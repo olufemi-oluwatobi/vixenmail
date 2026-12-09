@@ -38,25 +38,10 @@ async function playerFrom(req, env, gameId) {
 const all = async (env, sql, ...b) => (await env.DB.prepare(sql).bind(...b).all()).results;
 const publishedCount = (env, cid) => env.DB.prepare("SELECT COUNT(*) AS n FROM games WHERE creator_id = ? AND status != 'draft'").bind(cid).first();
 
-/** Close games past their end: score players, grant prizes. Idempotent. */
+/** Close games whose timer ran out: no more plays. Players were scored when they played. */
 export async function closeDue(env, t = now()) {
-  const due = await all(env, "UPDATE games SET status = 'closed' WHERE status = 'live' AND ends_at <= ? RETURNING id", t);
-  for (const { id: gid } of due) {
-    const qs = await all(env, 'SELECT id, answer FROM questions WHERE game_id = ? ORDER BY position', gid);
-    const prizes = await all(env, 'SELECT * FROM prizes WHERE game_id = ?', gid);
-    for (const p of await all(env, 'SELECT id FROM players WHERE game_id = ?', gid)) {
-      const picks = Object.fromEntries((await all(env, 'SELECT question_id, value FROM picks WHERE player_id = ?', p.id)).map((r) => [r.question_id, r.value]));
-      const result = scorePicks(qs, picks);
-      const stmts = [env.DB.prepare('UPDATE players SET correct = ?, total = ? WHERE id = ?').bind(result.correct, result.total, p.id)];
-      for (const pr of prizes) {
-        if (prizeWon({ questionId: pr.question_id, rule: pr.rule, minCorrect: pr.min_correct }, result)) {
-          stmts.push(env.DB.prepare('INSERT OR IGNORE INTO prize_grants (player_id, prize_id) VALUES (?, ?)').bind(p.id, pr.id));
-        }
-      }
-      await env.DB.batch(stmts);
-    }
-  }
-  return due.length;
+  const r = await env.DB.prepare("UPDATE games SET status = 'closed' WHERE status = 'live' AND ends_at <= ?").bind(t).run();
+  return r.meta.changes;
 }
 
 /** Credit 30 days once per payment reference. */
@@ -123,36 +108,33 @@ async function handle(req, env) {
     });
   }
 
-  if ((mt = path.match(/^\/api\/g\/([^/]+)\/play$/)) && m === 'POST') {
+  // A fan plays once: name and answers together. Scored on the spot; a right answer opens the prize immediately.
+  if ((mt = path.match(/^\/api\/g\/([^/]+)\/guess$/)) && m === 'POST') {
     const g = await env.DB.prepare("SELECT id, ends_at FROM games WHERE id = ? AND status = 'live'").bind(mt[1]).first();
-    if (!g || now() >= g.ends_at) return err(404, 'not_found');
+    if (!g || now() >= g.ends_at) return err(409, 'closed');
+    if (await playerFrom(req, env, g.id)) return err(409, 'already_played');
     const b = await req.json().catch(() => ({}));
     const name = str(String(b.name || '').trim(), 60);
     if (!name) return err(422, 'name_required');
-    const tok = id() + id();
-    await env.DB.prepare('INSERT INTO players (id, game_id, name, platform, username, email, token_hash, created_at) VALUES (?,?,?,?,?,?,?,?)')
-      .bind(id(), g.id, name, str(b.platform, 30), str(b.username, 60), str(b.email, 200), await sha256(tok), now()).run();
-    return json({ ok: true }, 201, { 'set-cookie': `play_token=${tok}; Path=/api/g/${g.id}; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000` });
-  }
-
-  if ((mt = path.match(/^\/api\/g\/([^/]+)\/picks$/)) && m === 'POST') {
-    const g = await env.DB.prepare("SELECT id, ends_at FROM games WHERE id = ? AND status = 'live'").bind(mt[1]).first();
-    if (!g) return err(404, 'not_found');
-    if (now() >= g.ends_at) return err(409, 'closed');
-    const p = await playerFrom(req, env, g.id);
-    if (!p) return err(401, 'play_first');
-    const b = await req.json().catch(() => ({}));
-    const qids = new Set((await all(env, 'SELECT id FROM questions WHERE game_id = ?', g.id)).map((q) => q.id));
-    const stmts = Object.entries(b.picks || {}).filter(([qid]) => qids.has(qid))
-      .map(([qid, v]) => env.DB.prepare('INSERT INTO picks (player_id, question_id, value) VALUES (?,?,?) ON CONFLICT(player_id, question_id) DO UPDATE SET value = excluded.value').bind(p.id, qid, String(v).slice(0, 300)));
-    if (stmts.length) await env.DB.batch(stmts);
-    return json({ ok: true, saved: stmts.length });
+    const qs = await all(env, 'SELECT id, answer FROM questions WHERE game_id = ? ORDER BY position', g.id);
+    const picks = b.picks || {};
+    if (qs.some((q) => !String(picks[q.id] ?? '').trim())) return err(422, 'answer_every_question');
+    const result = scorePicks(qs, picks);
+    const pid = id(), tok = id() + id();
+    const stmts = [env.DB.prepare('INSERT INTO players (id, game_id, name, platform, username, email, token_hash, correct, total, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .bind(pid, g.id, name, str(b.platform, 30), str(b.username, 60), str(b.email, 200), await sha256(tok), result.correct, result.total, now())];
+    for (const q of qs) stmts.push(env.DB.prepare('INSERT INTO picks (player_id, question_id, value) VALUES (?,?,?)').bind(pid, q.id, String(picks[q.id]).slice(0, 300)));
+    for (const pr of await all(env, 'SELECT * FROM prizes WHERE game_id = ?', g.id)) {
+      if (prizeWon({ questionId: pr.question_id, rule: pr.rule, minCorrect: pr.min_correct }, result)) stmts.push(env.DB.prepare('INSERT INTO prize_grants (player_id, prize_id) VALUES (?, ?)').bind(pid, pr.id));
+    }
+    await env.DB.batch(stmts);
+    return json({ correct: result.correct, total: result.total }, 201, { 'set-cookie': `play_token=${tok}; Path=/api/g/${g.id}; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000` });
   }
 
   // Prize wall: winners see only their own prizes; the creator sees every grant.
   if ((mt = path.match(/^\/api\/g\/([^/]+)\/prizes$/)) && m === 'GET') {
     const g = await env.DB.prepare('SELECT id, title, winner_note, status FROM games WHERE id = ?').bind(mt[1]).first();
-    if (!g || g.status !== 'closed') return err(404, 'not_found');
+    if (!g) return err(404, 'not_found');
     const c = await creatorOf(req, env);
     const isCreator = !!(c && (await gameOwned(env, g.id, c.id)));
     const p = await playerFrom(req, env, g.id);
@@ -160,7 +142,7 @@ async function handle(req, env) {
     const rows = await all(env, `SELECT DISTINCT pr.id, pr.title, pr.image_url, pr.description, pr.link, pr.code FROM prize_grants gr JOIN prizes pr ON pr.id = gr.prize_id
       WHERE pr.game_id = ? AND (? = 1 OR gr.player_id = ?)`, g.id, isCreator ? 1 : 0, p?.id ?? '');
     const won = !isCreator && rows.length > 0;
-    return json({ game: { id: g.id, title: g.title, note: won || isCreator ? g.winner_note : null }, won, prizes: rows });
+    return json({ game: { id: g.id, title: g.title, note: won || isCreator ? g.winner_note : null }, won, correct: p?.correct ?? null, total: p?.total ?? null, prizes: rows });
   }
 
   // After the game: the creator's other live games, then others.
