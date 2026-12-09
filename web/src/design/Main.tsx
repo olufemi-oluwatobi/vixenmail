@@ -1,4 +1,5 @@
 import { GameArt } from './GameArt';
+import { LiveTiles } from './LiveTiles';
 export function MainDesign() {
   return (<><div style={{width: '390px', minHeight: '1920px', boxSizing: 'border-box', background: '#120A1A', color: '#FFFFFF', fontFamily: 'Inter, sans-serif', padding: '20px 0 48px', display: 'flex', flexDirection: 'column', gap: '32px', overflow: 'hidden'}}>
   <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 20px'}}>
@@ -47,34 +48,9 @@ export function MainDesign() {
   <div style={{display: 'flex', flexDirection: 'column', gap: '14px', padding: '0 20px'}}>
     <div style={{display: 'flex', flexDirection: 'column', gap: '4px'}}>
       <h2 style={{margin: '0', font: "700 22px 'Libre Baskerville', serif"}}>Games other creators are making</h2>
-      <p style={{margin: '0', fontSize: '14px', color: '#C4B5DA'}}>Live right now. Tap one to see how it plays.</p>
+      <p style={{margin: '0', fontSize: '14px', color: '#C4B5DA'}}>Live right now. Tap one to play.</p>
     </div>
-    <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px'}}>
-      <a href={'#/create?kind=outfit'} style={{textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column'}}>
-        <div style={{position: 'relative', height: '128px'}}><GameArt kind="outfit" h="128px" />
-          <span style={{position: 'absolute', left: '8px', bottom: '8px', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(18,10,26,.72)', borderRadius: '999px', padding: '3px 10px 3px 3px', fontSize: '12px', fontWeight: '800'}}><span style={{width: '24px', height: '24px', borderRadius: '50%', background: '#FF4FA3', color: '#1A0B14', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 12px 'Libre Baskerville', serif"}}>K</span>@kai.cos</span>
-        </div>
-        <div style={{padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: '4px'}}><span style={{fontWeight: '800', fontSize: '15px', lineHeight: '1.3'}}>What color is my hoodie?</span><span style={{fontSize: '12px', color: '#C4B5DA'}}>482 playing · 2d left</span><span style={{alignSelf: 'flex-start', marginTop: '4px', background: '#2B1D40', borderRadius: '999px', padding: '3px 9px', fontSize: '11px', fontWeight: '800', color: '#FF8FC4'}}>Reveal</span></div>
-      </a>
-      <a href={'#/create?kind=hunt'} style={{textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column'}}>
-        <div style={{position: 'relative', height: '128px'}}><GameArt kind="hunt" h="128px" />
-          <span style={{position: 'absolute', left: '8px', bottom: '8px', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(18,10,26,.72)', borderRadius: '999px', padding: '3px 10px 3px 3px', fontSize: '12px', fontWeight: '800'}}><span style={{width: '24px', height: '24px', borderRadius: '50%', background: '#9B6BFF', color: '#1A0B14', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 12px 'Libre Baskerville', serif"}}>N</span>@nova.ink</span>
-        </div>
-        <div style={{padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: '4px'}}><span style={{fontWeight: '800', fontSize: '15px', lineHeight: '1.3'}}>How many differences?</span><span style={{fontSize: '12px', color: '#C4B5DA'}}>156 playing · 4d left</span><span style={{alignSelf: 'flex-start', marginTop: '4px', background: '#2B1D40', borderRadius: '999px', padding: '3px 9px', fontSize: '11px', fontWeight: '800', color: '#FF8FC4'}}>Numbers</span></div>
-      </a>
-      <a href={'#/create?kind=draw'} style={{textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column'}}>
-        <div style={{position: 'relative', height: '128px'}}><GameArt kind="draw" h="128px" />
-          <span style={{position: 'absolute', left: '8px', bottom: '8px', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(18,10,26,.72)', borderRadius: '999px', padding: '3px 10px 3px 3px', fontSize: '12px', fontWeight: '800'}}><span style={{width: '24px', height: '24px', borderRadius: '50%', background: '#FFD166', color: '#1A0B14', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 12px 'Libre Baskerville', serif"}}>L</span>@luna.draws</span>
-        </div>
-        <div style={{padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: '4px'}}><span style={{fontWeight: '800', fontSize: '15px', lineHeight: '1.3'}}>What am I drawing?</span><span style={{fontSize: '12px', color: '#C4B5DA'}}>903 playing · 6h left</span><span style={{alignSelf: 'flex-start', marginTop: '4px', background: '#2B1D40', borderRadius: '999px', padding: '3px 9px', fontSize: '11px', fontWeight: '800', color: '#FF8FC4'}}>Reveal</span></div>
-      </a>
-      <a href={'#/create?kind=lie'} style={{textDecoration: 'none', color: '#FFFFFF', background: '#1F1530', borderRadius: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column'}}>
-        <div style={{position: 'relative', height: '128px'}}><GameArt kind="lie" h="128px" />
-          <span style={{position: 'absolute', left: '8px', bottom: '8px', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(18,10,26,.72)', borderRadius: '999px', padding: '3px 10px 3px 3px', fontSize: '12px', fontWeight: '800'}}><span style={{width: '24px', height: '24px', borderRadius: '50%', background: '#FFFFFF', color: '#1A0B14', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "700 12px 'Libre Baskerville', serif"}}>R</span>@remi.fit</span>
-        </div>
-        <div style={{padding: '12px 14px 14px', display: 'flex', flexDirection: 'column', gap: '4px'}}><span style={{fontWeight: '800', fontSize: '15px', lineHeight: '1.3'}}>Which one is the lie?</span><span style={{fontSize: '12px', color: '#C4B5DA'}}>211 playing · 1d left</span><span style={{alignSelf: 'flex-start', marginTop: '4px', background: '#2B1D40', borderRadius: '999px', padding: '3px 9px', fontSize: '11px', fontWeight: '800', color: '#FF8FC4'}}>Pick one</span></div>
-      </a>
-    </div>
+    <LiveTiles />
   </div>
 </div></>);
 }

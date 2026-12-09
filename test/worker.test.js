@@ -6,7 +6,8 @@ import { memoryD1 } from './d1.js';
 
 const DAY = 86400, ORIGIN = 'https://x.test', HOST = 'clerk.x.test';
 const pk = 'pk_test_' + Buffer.from(HOST + '$').toString('base64');
-const env = { DB: memoryD1(['migrations/0001_init.sql', 'migrations/0002_art.sql']), CLERK_PUBLISHABLE_KEY: pk, BACHS_SECRET_KEY: 'sk', BACHS_WEBHOOKS_SECRET: 'whsec' };
+const store = new Map();
+const env = { MEDIA: { put: async (k, body, o) => store.set(k, { body: await new Response(body).arrayBuffer(), httpMetadata: o.httpMetadata }), get: async (k) => store.get(k) ? { body: store.get(k).body, httpMetadata: store.get(k).httpMetadata } : null }, DB: memoryD1(['migrations/0001_init.sql', 'migrations/0002_art.sql']), CLERK_PUBLISHABLE_KEY: pk, BACHS_SECRET_KEY: 'sk', BACHS_WEBHOOKS_SECRET: 'whsec' };
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k1' };
 const b64u = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -94,4 +95,18 @@ test('another creator cannot see your players; CSV neutralises formulas', async 
   assert.ok(csv.includes(`"'=HYPERLINK`));
   const more = await (await call('GET', `/api/g/${gid}/more`)).json();
   assert.ok(more.creator.length >= 1);
+});
+
+test('uploads: creators only, images and videos only; served back; live list', async () => {
+  const up = (type, headers = A) => worker.fetch(new Request(ORIGIN + '/api/uploads', { method: 'POST', body: 'abc', headers: { 'content-type': type, 'content-length': '3', ...headers } }), env);
+  assert.equal((await up('image/png', {})).status, 401);
+  assert.equal((await up('text/html')).status, 415);
+  const r = await (await up('image/png')).json();
+  assert.match(r.url, /^\/media\/m\//);
+  const got = await worker.fetch(new Request(ORIGIN + r.url), env);
+  assert.equal(got.headers.get('content-type'), 'image/png');
+  const d = await (await call('POST', '/api/games', { ...draft(), cover_url: r.url, prizes: [{ title: 'P', rule: 'all', image_url: r.url }] }, A)).json();
+  const row = await env.DB.prepare('SELECT cover_url FROM games WHERE id=?').bind(d.id).first();
+  assert.equal(row.cover_url, r.url);
+  assert.ok(Array.isArray((await (await call('GET', '/api/live')).json()).games));
 });

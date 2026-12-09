@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api, left, link, Json } from '../api';
 import { GameArt } from '../design/GameArt';
-import { KINDS, kindOf } from '../kinds';
+import { KINDS, kindOf, hexOf } from '../kinds';
+import { Shown } from '../Media';
 import * as u from '../ui';
 
 type Step = 'play' | 'join' | 'locked' | 'result';
@@ -31,7 +32,7 @@ export function Fan({ id }: { id: string }) {
   const prize = g.prize_teasers?.[0];
 
   const Hero = ({ h }: { h: number }) => (<div style={{ position: 'relative', height: h, overflow: 'hidden' }}>
-    {g.cover_url ? <img src={g.cover_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <GameArt kind={art} h={h + 'px'} />}
+    {g.cover_url ? <Shown src={g.cover_url} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <GameArt kind={art} h={h + 'px'} />}
     <div style={{ position: 'absolute', left: 16, right: 16, top: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#FFFFFF', background: 'rgba(18,10,26,.6)', borderRadius: 999, padding: '5px 16px 5px 5px' }}>
         <span style={{ width: 40, height: 40, borderRadius: '50%', background: u.C.pink, display: 'flex', alignItems: 'center', justifyContent: 'center', color: u.C.ink, font: `700 18px ${u.serif}` }}>{g.creator_name[0]?.toUpperCase()}</span>
@@ -62,7 +63,7 @@ export function Fan({ id }: { id: string }) {
         <div style={{ padding: '0 20px', display: 'flex', flexDirection: 'column', gap: 6, textAlign: 'center' }}><span style={{ ...u.eyebrow, color: u.C.pink }}>YOU WON</span><h1 style={u.h1}>Prize unlocked</h1></div>
         {wall.game.note && <section style={{ ...u.section, background: '#2A1440' }}><span style={u.eyebrow}>FROM {g.creator_name.toUpperCase()}</span><span style={{ fontSize: 16, lineHeight: 1.5 }}>{wall.game.note}</span></section>}
         {wall.prizes.map((p: Json) => <section key={p.id} style={{ ...u.section, padding: 0, overflow: 'hidden' }}>
-          {p.image_url && <img src={p.image_url} alt="" style={{ width: '100%', height: 260, objectFit: 'cover', display: 'block' }} />}
+          {p.image_url && <Shown src={p.image_url} controls style={{ width: '100%', maxHeight: 480, objectFit: 'cover', display: 'block', background: '#000' }} />}
           <div style={{ padding: '20px 20px 22px', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h2 style={{ ...u.h2, fontSize: 22, fontFamily: u.serif }}>{p.title}</h2>
             {p.description && <p style={{ ...u.lead, margin: 0 }}>{p.description}</p>}
@@ -89,7 +90,7 @@ export function Fan({ id }: { id: string }) {
         {q.kind === 'pick' && q.options ? <div style={{ padding: '0 20px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
           {q.options.map((o: string, j: number) => { const on = picks[q.id] === o; const icon = K.icons && i === 0 && q.options.length === K.icons.length ? K.icons[j] : null;
             return <button key={o} disabled={g.status !== 'live'} style={u.opt(on)} onClick={() => setPicks({ ...picks, [q.id]: o })}>
-              {icon && <span style={{ width: 48, height: 48, borderRadius: 14, background: on ? u.C.ink : '#FFFFFF', color: on ? u.C.pink : j === 1 || j === 2 ? '#E11D74' : u.C.ink, fontSize: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>{icon}</span>}{o}</button>; })}
+              {art === 'outfit' && hexOf(o) && <span style={{ width: 28, height: 28, borderRadius: '50%', background: hexOf(o), flex: 'none', boxShadow: 'inset 0 0 0 2px rgba(255,255,255,.2)' }} />}{icon && <span style={{ width: 48, height: 48, borderRadius: 14, background: on ? u.C.ink : '#FFFFFF', color: on ? u.C.pink : j === 1 || j === 2 ? '#E11D74' : u.C.ink, fontSize: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>{icon}</span>}{o}</button>; })}
         </div> : <div style={{ padding: '0 20px' }}><input style={u.input} type={q.kind === 'number' ? 'number' : 'text'} placeholder={q.kind === 'number' ? 'Your number' : 'Your answer'} value={picks[q.id] || ''} onChange={(e) => setPicks({ ...picks, [q.id]: e.target.value })} /></div>}
       </div>))}
     </div>

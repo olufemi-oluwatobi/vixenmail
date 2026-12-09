@@ -8,7 +8,7 @@ const now = () => Math.floor(Date.now() / 1000);
 const id = () => crypto.randomUUID();
 const str = (v, max) => (v == null || v === '' ? null : String(v).slice(0, max));
 const ARTS = ['card', 'number', 'hunt', 'color', 'draw', 'lie', 'about', 'pong', 'outfit'];
-const httpUrl = (v) => { const s = str(v, 1000); if (!s) return null; try { const u = new URL(s); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null; } catch { return null; } };
+const httpUrl = (v) => { const s = str(v, 1000); if (!s) return null; if (/^\/media\/m\/[0-9a-f-]{36}$/.test(s)) return s; try { const u = new URL(s); return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null; } catch { return null; } };
 
 async function sha256(text) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -71,6 +71,19 @@ async function credit(env, ev) {
 async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname, m = req.method;
   let mt;
+
+  // Uploaded photos and videos. Keys are random, so a file is only reachable by whoever was given its address.
+  if ((mt = path.match(/^\/media\/(m\/[0-9a-f-]{36})$/)) && m === 'GET') {
+    const obj = await env.MEDIA.get(mt[1]);
+    if (!obj) return new Response('not found', { status: 404 });
+    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata?.contentType || 'application/octet-stream', 'cache-control': 'private, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' } });
+  }
+
+  // Live games for the home page.
+  if (m === 'GET' && path === '/api/live') {
+    return json({ games: await all(env, `SELECT g.id, g.title, g.art, g.cover_url, g.ends_at, c.name AS creator_name, (SELECT COUNT(*) FROM players p WHERE p.game_id = g.id) AS players
+      FROM games g JOIN creators c ON c.id = g.creator_id WHERE g.status = 'live' AND g.ends_at > ? ORDER BY players DESC, g.published_at DESC LIMIT 8`, now()) });
+  }
 
   if (m === 'GET' && path === '/api/config') {
     const host = clerkHost(env.CLERK_PUBLISHABLE_KEY);
@@ -168,6 +181,16 @@ async function handle(req, env) {
     if (!name) return err(422, 'name_required');
     await env.DB.prepare('UPDATE creators SET name = ? WHERE id = ?').bind(name, c.id).run();
     return json({ ok: true });
+  }
+
+  if (m === 'POST' && path === '/api/uploads') {
+    const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!/^(image\/(jpeg|png|webp|gif|heic|heif|avif)|video\/(mp4|quicktime|webm))$/.test(type)) return err(415, 'images or videos only');
+    const size = Number(req.headers.get('content-length') || 0);
+    if (!size || size > 90 * 1024 * 1024) return err(413, 'file too large (90 MB max)');
+    const key = 'm/' + id();
+    await env.MEDIA.put(key, req.body, { httpMetadata: { contentType: type }, customMetadata: { creator: c.id } });
+    return json({ url: '/media/' + key }, 201);
   }
 
   if (m === 'GET' && path === '/api/games') {
