@@ -9,7 +9,6 @@ Cloudflare Worker + D1 (`src/`), React + Vite app (`web/`, builds into `public/`
 ```sh
 npm install && (cd web && npm install)
 # D1 database "vixengames" already exists (id in wrangler.jsonc)
-npx wrangler d1 migrations apply vixengames --remote
 npx wrangler secret put BACHS_SECRET_KEY
 npx wrangler secret put BACHS_WEBHOOKS_SECRET
 ```
@@ -34,6 +33,5 @@ Not in v1: media uploads (prize and cover images are links), chat, bonus rounds.
 
 ## Deploys
 
-Cloudflare Workers Builds deploys every push to `main`.
-- Build command: `npm run build`
-- Deploy command: `npx wrangler d1 migrations apply vixengames --remote && npx wrangler deploy`
+Cloudflare Workers Builds deploys every push to `main` (build command `npm run build`, default deploy command).
+`wrangler deploy` runs `scripts/migrate-before-deploy.sh` first (the `build` in `wrangler.jsonc`), so new migrations reach the live database before the code. Preview branches skip it.

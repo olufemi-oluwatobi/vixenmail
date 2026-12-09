@@ -5,8 +5,10 @@
   "scripts": {
     "test": "node --test test/engine.test.js test/worker.test.js",
     "build": "cd web && npm ci && npm run build",
-    "dev": "wrangler dev",
-    "deploy": "npm run build && wrangler d1 migrations apply vixengames --remote && wrangler deploy"
+    "dev": "wrangler d1 migrations apply vixengames --local --env local && wrangler dev --env local",
+    "deploy": "npm run build && wrangler deploy"
   },
-  "devDependencies": { "wrangler": "^4" }
+  "devDependencies": {
+    "wrangler": "^4"
+  }
 }
