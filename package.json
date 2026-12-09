@@ -1,0 +1,12 @@
+{
+  "name": "vixengames",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/engine.test.js test/worker.test.js",
+    "build": "cd web && npm run build",
+    "dev": "wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}

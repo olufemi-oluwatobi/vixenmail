@@ -1,0 +1,26 @@
+:root{--bg:#120A1A;--s:#1F1530;--s2:#2B1D40;--mut:#C4B5DA;--pink:#FF4FA3;--pinkd:#B8296F;--vio:#9B6BFF;--ink:#1A0B14}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Inter,sans-serif}
+a{color:var(--pink);text-decoration:none}h1,h2,h3{font-family:'Libre Baskerville',serif;margin:0}
+.wrap{max-width:430px;margin:0 auto;min-height:100vh;padding:0 0 56px;display:flex;flex-direction:column;gap:16px}
+.pad{padding:0 20px}.col{display:flex;flex-direction:column;gap:12px}.row{display:flex;align-items:center;gap:10px}
+.card{margin:0 16px;background:var(--s);border-radius:28px;padding:22px 20px;display:flex;flex-direction:column;gap:14px}
+.muted{color:var(--mut);font-size:14px;line-height:1.5}.label{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--mut)}
+input,textarea,select{background:var(--s2);border:0;border-radius:16px;padding:16px;color:#fff;font:600 16px Inter,sans-serif;width:100%;outline:none}
+input::placeholder,textarea::placeholder{color:#8F7FA8}
+.btn{border:0;border-radius:20px;padding:19px;font:800 16px Inter,sans-serif;letter-spacing:.06em;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--mut);width:100%}
+.btn.pink{background:var(--pink);box-shadow:0 6px 0 var(--pinkd)}.btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--mut)}
+.btn.ghost{background:var(--s2);color:#fff;box-shadow:none}.btn:disabled{opacity:.5}
+.opt{height:72px;border:0;border-radius:22px;background:var(--s);color:#fff;font:800 16px Inter,sans-serif;padding:0 16px;cursor:pointer;text-align:left}
+.opt.on{background:var(--pink);color:var(--ink);box-shadow:0 6px 0 var(--pinkd)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--s);border-radius:18px;padding:14px 8px;text-align:center}
+.stat b{display:block;font:700 22px 'Libre Baskerville',serif}.stat span{font-size:12px;color:var(--mut)}
+.hero{position:relative;height:420px;overflow:hidden;background:linear-gradient(160deg,#FF4FA3,#9B6BFF 60%,#2A1440)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .fade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 4%,rgba(18,10,26,0) 55%)}
+.spark{position:absolute;font-size:28px;animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-14px) rotate(12deg)}}
+.pill{background:rgba(18,10,26,.6);border-radius:999px;padding:5px 16px 5px 5px;display:flex;align-items:center;gap:10px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--pink);color:var(--ink);display:flex;align-items:center;justify-content:center;font:700 18px 'Libre Baskerville',serif}
+.err{background:#3a1030;color:#ffb3d6;border-radius:14px;padding:12px 14px;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl td,.tbl th{padding:8px 4px;text-align:left;border-bottom:1px solid #2B1D40}
+.tag{border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800;background:var(--vio);color:var(--ink)}
+.prize{background:var(--s2);border-radius:22px;overflow:hidden}.prize img{width:100%;height:180px;object-fit:cover}.prize div{padding:16px}
