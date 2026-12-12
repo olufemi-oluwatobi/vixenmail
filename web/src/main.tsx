@@ -7,6 +7,7 @@ import { Create } from './pages/Create';
 import { Dashboard } from './pages/Dashboard';
 import { Fan } from './pages/Fan';
 import { Profile } from './pages/Profile';
+import { Style } from './pages/Style';
 import { SignInSheet } from './SignInSheet';
 
 // Old #/ links keep working.
@@ -20,6 +21,7 @@ function Routes() {
   if (path === '/dashboard') return <Dashboard />;
   const c = path.match(/^\/c\/([^/]+)$/);
   if (c) return <Profile key={c[1]} id={c[1]} />;
+  if (path === '/style' || path === '/style.html') return <Style />;
   if (path === '/games') return <Games />;
   return <div style={{ display: 'flex', justifyContent: 'center', background: '#120A1A', minHeight: '100vh' }}><MainDesign /></div>;
 }
