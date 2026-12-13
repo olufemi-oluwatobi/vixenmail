@@ -1,0 +1,30 @@
+{
+  "game": "match",
+  "creator": {
+    "name": "Katsia",
+    "handle": "@katsia",
+    "avatar": "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=200&h=200&q=80&auto=format&fit=crop&crop=faces",
+    "cover": "https://images.unsplash.com/photo-1740564014446-f07ea2da269c?w=700&q=80&auto=format&fit=crop",
+    "link": "https://unsplash.com/@endka_1",
+    "cta": "See more of me"
+  },
+  "skin": "photocard",
+  "font": { "display": "Anton", "body": "Inter" },
+  "colors": { "bg": "#1b1f3a", "panel": "rgba(58,78,190,.78)", "accent": "#ff5fa2", "text": "#ffffff", "muted": "#c9d2ff" },
+  "background": { "image": "https://images.unsplash.com/photo-1740564014446-f07ea2da269c?w=700&q=80&auto=format&fit=crop", "blur": 22, "dim": 0.45, "pattern": "grid" },
+  "watermark": { "text": "@KATSIA", "opacity": 0.14 },
+  "sound": { "theme": "glass", "volume": 0.6 },
+  "photos": [
+    "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564014446-f07ea2da269c?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1723619213903-e94e93a4a9ea?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564451850-8bf04be2799e?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564474981-a2971bb8201c?w=700&q=80&auto=format&fit=crop"
+  ],
+  "levels": [ { "cols": 3, "rows": 2, "seconds": 30 }, { "cols": 3, "rows": 4, "seconds": 60 } ],
+  "reveal": { "image": "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=700&q=80&auto=format&fit=crop" },
+  "prize": { "title": "20% off my page", "code": "KATSIA20" },
+  "copy": { "title": "Match me", "tagline": "Find the pairs. Every match uncovers more of me.", "win": "You found me.", "lose": "Time's up" },
+  "credit": "Photos: Katsiaryna Endruszkiewicz on Unsplash"
+}

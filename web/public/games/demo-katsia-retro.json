@@ -1,0 +1,70 @@
+{
+  "game": "match",
+  "creator": {
+    "name": "Katsia",
+    "handle": "@katsia",
+    "avatar": "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=200&h=200&q=80&auto=format&fit=crop&crop=faces",
+    "cover": "https://images.unsplash.com/photo-1740564014446-f07ea2da269c?w=700&q=80&auto=format&fit=crop",
+    "link": "https://unsplash.com/@endka_1",
+    "cta": "See more of me"
+  },
+  "skin": "mac",
+  "font": {
+    "display": "Silkscreen",
+    "body": "VT323"
+  },
+  "colors": {
+    "bg": "#8f0b0b",
+    "panel": "#fbf0d9",
+    "accent": "#8f0b0b",
+    "text": "#3a0606",
+    "muted": "#7a3b2e"
+  },
+  "background": {
+    "color": "#9c1010",
+    "pattern": "dots",
+    "dim": 0
+  },
+  "watermark": {
+    "text": "@KATSIA",
+    "opacity": 0.14
+  },
+  "sound": {
+    "theme": "arcade",
+    "volume": 0.5
+  },
+  "photos": [
+    "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564014446-f07ea2da269c?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1723619213903-e94e93a4a9ea?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564451850-8bf04be2799e?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564474981-a2971bb8201c?w=700&q=80&auto=format&fit=crop"
+  ],
+  "levels": [
+    {
+      "cols": 3,
+      "rows": 2,
+      "seconds": 30
+    },
+    {
+      "cols": 3,
+      "rows": 4,
+      "seconds": 60
+    }
+  ],
+  "reveal": {
+    "image": "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=700&q=80&auto=format&fit=crop"
+  },
+  "prize": {
+    "title": "20% off my page",
+    "code": "KATSIA20"
+  },
+  "copy": {
+    "title": "MATCH ME",
+    "tagline": "Find the pairs. Every match uncovers more of me.",
+    "win": "You found me.",
+    "lose": "Time's up"
+  },
+  "credit": "Photos: Katsiaryna Endruszkiewicz on Unsplash"
+}
