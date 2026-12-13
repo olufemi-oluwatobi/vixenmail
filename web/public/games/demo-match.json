@@ -1,0 +1,41 @@
+{
+  "creator": {
+    "name": "Your creator",
+    "avatar": "/games/demo/m5.jpg",
+    "link": "https://vixenmail.xyz",
+    "cta": "See more of me"
+  },
+  "code": "KISS20",
+  "codeTitle": "Tap to copy",
+  "bezel": "#ff9cc2",
+  "theme": {
+    "red": "#d81f45",
+    "deep": "#a3122f",
+    "pink": "#ff9cc2",
+    "blush": "#ffd3e3",
+    "cream": "#fff4ec",
+    "ink": "#3b0716",
+    "font": "Titan One"
+  },
+  "game": "match",
+  "title": "Flip & match",
+  "tagline": "Find the pairs. Every match uncovers more of me.",
+  "cover": "/games/demo/m5.jpg",
+  "match": {
+    "seconds": 60,
+    "photos": [
+      "/games/demo/m1.jpg",
+      "/games/demo/m2.jpg",
+      "/games/demo/m3.jpg",
+      "/games/demo/m4.jpg",
+      "/games/demo/m5.jpg",
+      "/games/demo/m6.jpg"
+    ],
+    "video": "/games/demo/m5.mp4",
+    "reward": {
+      "media": "/games/demo/m5.mp4",
+      "title": "You win!",
+      "text": "All pairs in {moves} moves, {left}s left. This one is yours."
+    }
+  }
+}

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VixenGames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VixenGames creator game engine. One page; the game comes from /games/<slug>.json (see /games/README.md). */
+:root{--red:#d81f45;--deep:#a3122f;--pink:#ff9cc2;--blush:#ffd3e3;--cream:#fff4ec;--ink:#3b0716;--bz:#ff9cc2;--bzg:rgba(255,156,194,.45);--font:'Titan One'}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--red);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;display:flex;justify-content:center}
+h1,h2,h3{font-family:var(--font),system-ui,sans-serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{position:relative;width:100%;max-width:460px;height:100dvh;overflow:hidden;background:radial-gradient(circle at 20% 12%,rgba(255,255,255,.14) 0 2px,transparent 3px) 0 0/46px 46px,linear-gradient(180deg,var(--red),var(--deep))}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;padding:16px 16px 18px}
+.scr.on{display:flex;animation:in .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes in{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}
+.top h2{color:var(--cream);font-size:24px;flex:1;text-shadow:0 3px 0 var(--deep)}
+.me{width:40px;height:40px;border-radius:50%;object-fit:cover;border:3px solid var(--cream)}
+.pill{background:var(--cream);color:var(--red);border-radius:999px;padding:6px 12px;font:800 14px Inter,sans-serif;white-space:nowrap}
+.hud{display:flex;gap:8px;margin:6px 0 10px}.hud .pill{flex:1;text-align:center}
+.btn{display:block;width:100%;padding:16px;border-radius:18px;background:var(--cream);color:var(--red);font:400 22px var(--font),sans-serif;box-shadow:0 6px 0 var(--deep);transition:transform .15s cubic-bezier(.2,1.6,.4,1)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--deep)}
+.btn.pink{background:var(--pink);color:var(--ink)}.btn.red{background:var(--red);color:var(--cream)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.spark{position:absolute;width:22px;height:22px;pointer-events:none;background:var(--cream);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.55) rotate(45deg);opacity:.6}}
+.brand{text-align:center;font:400 14px var(--font);letter-spacing:.06em;color:var(--cream);opacity:.9}.brand span{color:var(--pink)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- intro -->
+<style>
+#intro .card{position:relative;flex:1;min-height:0;border-radius:24px;overflow:hidden;border:4px solid var(--cream);box-shadow:0 8px 0 var(--deep);background:#000}
+#intro .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:br 8s ease-in-out infinite}@keyframes br{50%{transform:scale(1.04)}}
+#intro .card::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(59,7,22,.85),rgba(59,7,22,0) 55%)}
+#intro .tt{position:absolute;left:16px;right:16px;bottom:14px;z-index:1;color:var(--cream)}
+#intro h1{font-size:clamp(40px,12vw,60px);line-height:.98;text-shadow:0 4px 0 var(--red)}
+#intro .tt p{margin:8px 0 0;font-weight:800;font-size:16px}
+#intro .who{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--cream);font-weight:800}
+</style>
+<section class="scr on" id="intro">
+  <span class="spark" style="right:30px;top:30px"></span>
+  <div class="card"><img id="iImg" alt=""><div class="tt"><h1 id="iT"></h1><p id="iP"></p></div></div>
+  <div class="who"><img class="me" id="iMe" alt=""><span id="iName"></span></div>
+  <button class="btn" id="iGo">PLAY</button>
+  <div class="brand" style="margin-top:12px">VIXEN<span>GAMES</span></div>
+</section>
+
+<!-- spin the bottle -->
+<style>
+#spin .stage{position:relative;flex:1;min-height:0;display:grid;place-items:center}
+#wheel{position:relative;width:min(100%,58dvh);aspect-ratio:1;container-type:inline-size}
+#wheel .face{position:absolute;inset:23%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px var(--cream),0 10px 30px rgba(59,7,22,.45)}
+#wheel .face img{width:100%;height:100%;object-fit:cover}
+#segs{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 6px var(--cream),0 14px 0 var(--deep)}
+.lab{position:absolute;left:50%;top:50%;width:0;height:0}
+.lab span{position:absolute;transform:translate(-50%,-50%);font:400 clamp(12px,3.6vw,16px)/1 var(--font);white-space:nowrap;text-shadow:0 2px 0 rgba(59,7,22,.35)}
+#bottle{position:absolute;left:50%;top:50%;width:30%;height:auto;filter:drop-shadow(0 10px 10px rgba(59,7,22,.55));cursor:grab;touch-action:none}
+#spinMsg{color:var(--cream);text-align:center;font-weight:800;margin:8px 0}
+</style>
+<section class="scr" id="spin">
+  <div class="top"><img class="me" alt="" data-me><h2 data-title></h2><span class="pill" id="spins"></span></div>
+  <div class="stage"><div id="wheel">
+    <div id="segs"></div>
+    <div class="face"><img id="spinFace" alt=""></div>
+    <svg id="bottle" viewBox="0 0 60 200" aria-label="Bottle">
+      <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#5c0f24"/><stop offset=".35" stop-color="#e8305a"/><stop offset=".5" stop-color="#ffb3cd"/><stop offset=".65" stop-color="#d81f45"/><stop offset="1" stop-color="#4a0b1c"/></linearGradient>
+      <linearGradient id="lb" x1="0" x2="1"><stop offset="0" stop-color="#f3e3d6"/><stop offset=".5" stop-color="#fff9f3"/><stop offset="1" stop-color="#e5cfbf"/></linearGradient></defs>
+      <rect x="23" y="2" width="14" height="10" rx="3" fill="#2b0a13"/><path d="M24 12h12v40c0 10 18 20 18 40v96a10 10 0 0 1-10 10H16a10 10 0 0 1-10-10V92c0-20 18-30 18-40z" fill="url(#gl)" stroke="#3b0716" stroke-width="2"/>
+      <rect x="10" y="110" width="40" height="44" rx="6" fill="url(#lb)"/><text x="30" y="137" text-anchor="middle" font-family="Titan One" font-size="13" fill="#d81f45">XO</text>
+      <path d="M14 96 Q12 140 15 182" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div></div>
+  <p id="spinMsg">Flick the bottle, or tap spin</p>
+  <button class="btn" id="spinBtn">SPIN</button>
+</section>
+
+<!-- flip and match -->
+<style>
+#board{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:9px;padding:6px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px var(--cream),0 6px 0 3px var(--deep)}
+.bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:filter .8s,transform .8s}
+.cd{position:relative;perspective:700px;z-index:1;animation:in .4s both}
+.cd .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,1.25,.4,1)}
+.cd.open .in,.cd.done .in{transform:rotateY(180deg)}
+.cd .f,.cd .b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.cd .b{background:var(--pink);border:3px solid var(--cream);display:grid;place-items:center;box-shadow:0 4px 0 var(--deep);font:400 30px var(--font);color:var(--red)}
+.cd .b::before{content:'';position:absolute;inset:6px;border:2px dashed rgba(216,31,69,.35);border-radius:8px}
+.cd .f{transform:rotateY(180deg);border:3px solid var(--cream);background:#000}.cd .f img{width:100%;height:100%;object-fit:cover;display:block}
+.cd.done{animation:away .7s cubic-bezier(.5,0,.75,0) forwards!important;pointer-events:none}
+@keyframes away{0%{transform:scale(1)}25%{transform:scale(1.12) rotate(-4deg)}100%{transform:translateY(-120%) scale(.4) rotate(25deg);opacity:0}}
+</style>
+<section class="scr" id="match">
+  <div class="top"><img class="me" alt="" data-me><h2 data-title></h2></div>
+  <div class="hud"><span class="pill" id="mTime"></span><span class="pill" id="mPairs"></span><span class="pill" id="mMoves"></span></div>
+  <div id="board"></div>
+</section>
+
+<!-- spot the difference -->
+<style>
+#pics{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px;justify-items:center}
+.pic{position:relative;height:100%;max-width:100%;margin:0 auto;border-radius:12px;overflow:hidden;border:3px solid var(--cream);background:#000;box-shadow:0 4px 0 var(--deep)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.pic .tag{position:absolute;left:8px;top:8px;background:rgba(59,7,22,.7);color:var(--cream);border-radius:999px;padding:3px 9px;font:800 12px Inter}
+.ring{position:absolute;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 3px var(--red),0 0 14px #fff;transform:translate(-50%,-50%);animation:ringin .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+@keyframes ringin{from{transform:translate(-50%,-50%) scale(.2)}}
+.miss{position:absolute;transform:translate(-50%,-50%);font:400 30px var(--font);color:#fff;text-shadow:0 2px 0 var(--red),0 0 10px var(--red);animation:fade .7s forwards;pointer-events:none}
+@keyframes fade{to{opacity:0;transform:translate(-50%,-90%)}}
+#spot .row{display:flex;gap:8px;margin-top:8px}#spot .row .btn{font-size:18px;padding:13px}
+</style>
+<section class="scr" id="spot">
+  <div class="top"><img class="me" alt="" data-me><h2 data-title></h2></div>
+  <div class="hud"><span class="pill" id="sTime"></span><span class="pill" id="sFound"></span><span class="pill" id="sScore">0 pts</span></div>
+  <div id="pics">
+    <div class="pic" id="pA"><img id="sdA" alt="Original photo"><span class="tag">Original</span></div>
+    <div class="pic" id="pB"><img id="sdB" alt="Changed photo"><span class="tag" id="sTag"></span></div>
+  </div>
+  <div class="row"><button class="btn pink" id="hint">HINT</button><button class="btn" id="sDone">DONE</button></div>
+</section>
+
+<!-- spot results -->
+<style>
+#sr{z-index:20;background:rgba(59,7,22,.62);justify-content:center}
+#sr .box{background:var(--cream);border-radius:24px;padding:16px;box-shadow:0 10px 0 var(--deep)}
+#sr h2{font-size:38px;line-height:1;color:var(--red);text-align:center}
+#sr .sc{display:flex;justify-content:center;gap:18px;margin:10px 0 12px;font-weight:800;color:#8a3a4e;text-align:center}#sr .sc b{display:block;font:400 30px var(--font);color:var(--ink)}
+#sr .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;margin-bottom:12px}
+#sr .cell{display:flex;flex-direction:column;gap:5px}#sr .cell span{font:700 11px/1.2 Inter;text-align:center}
+#sr .tl{position:relative;aspect-ratio:1;border-radius:10px;background-repeat:no-repeat;border:3px solid #2bb673}
+#sr .tl.no{border-color:var(--red);filter:grayscale(.5)}
+#sr .tl i{position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:#2bb673;color:#fff;font:800 13px/22px Inter;text-align:center;font-style:normal}#sr .tl.no i{background:var(--red)}
+#sr .btns{display:grid;gap:10px}
+</style>
+<section class="scr" id="sr"><div class="box">
+  <h2 id="srT"></h2>
+  <div class="sc"><div><b id="srScore">0</b>score</div><div><b id="srTime">0s</b>left</div><div><b id="srMiss">0</b>misses</div></div>
+  <div class="tiles" id="srTiles"></div>
+  <div class="btns"><button class="btn red" id="srWatch">WATCH YOUR REWARD</button><button class="btn pink" id="srAgain">TRY AGAIN</button></div>
+</div></section>
+
+<!-- out of time -->
+<style>
+#res{z-index:20;background:rgba(59,7,22,.6);justify-content:center}
+#res .box{background:var(--cream);border-radius:24px;padding:12px;box-shadow:0 10px 0 var(--deep);text-align:center}
+#res .ph{border-radius:16px;overflow:hidden;aspect-ratio:4/3;margin-bottom:10px}#res .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+#res h2{font-size:40px;color:var(--red);line-height:1}#res p{font-weight:800;margin:8px 0 12px}
+</style>
+<section class="scr" id="res"><div class="box"><div class="ph"><img id="rImg" alt=""></div><h2 id="rT"></h2><p id="rX"></p><button class="btn red" id="rAgain">PLAY AGAIN</button></div></section>
+
+<!-- full-screen reveal: her video or photo in a slim bezel -->
+<style>
+#rv{z-index:30;padding:0;background:#120208}
+#rv .fr{position:absolute;inset:6px;border-radius:30px;overflow:hidden;border:4px solid var(--bz);box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 30px var(--bzg);background:#000}
+#rv.holo .fr{border-color:transparent;background:linear-gradient(#000,#000) padding-box,conic-gradient(#ffb3e6,#b9f2ff,#fff1a8,#d4c2ff,#ffb3e6) border-box}
+@keyframes kb{from{transform:scale(1.12)}}
+#rv .bar{position:absolute;left:12px;right:12px;top:10px;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden;z-index:2}#rv .bar i{display:block;height:100%;width:0;background:#fff}
+#rv .hd{position:absolute;left:12px;right:12px;top:22px;display:flex;align-items:center;gap:8px;z-index:3;color:#fff}
+#rv .hd b{font-weight:800;font-size:15px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+#rv .lbl{margin-left:auto;background:var(--bz);color:var(--ink);border-radius:999px;padding:5px 11px;font:400 14px var(--font)}
+#rv .x{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:20px}
+#rv .tapz{position:absolute;inset:60px 70px 240px 0;z-index:1}
+#rv .bigp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);width:84px;height:84px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:34px;display:grid;place-items:center;opacity:0;transition:.2s;pointer-events:none;z-index:2}
+#rv .bigp.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#rv .rail{position:absolute;right:12px;bottom:300px;display:flex;flex-direction:column;gap:16px;z-index:2;color:#fff;text-align:center;font:800 12px Inter}
+#rv .rail button{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.32);color:#fff;font-size:22px;display:grid;place-items:center;margin:0 auto 4px}#rv .rail .on{color:var(--bz)}
+#rv .ft{position:absolute;left:0;right:0;bottom:0;padding:70px 16px 12px;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,0));z-index:2;color:#fff;display:flex;flex-direction:column;gap:10px}
+#rv .vc{display:flex;align-items:center;gap:8px;color:#fff;font:800 12px Inter;font-variant-numeric:tabular-nums}
+#rv .vc button{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:14px;flex:none}
+#rv .vc input{flex:1;accent-color:var(--bz);height:24px}
+#rv h2{font-size:36px;line-height:1;color:#fff;text-shadow:0 3px 0 var(--red)}
+#rv p{margin:0;font-weight:700;font-size:16px;max-width:80%}
+#rv .code{border:2px dashed #fff;border-radius:14px;padding:11px;font:400 20px var(--font);color:#fff;text-align:center}
+#rv .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rv .acts .btn{font-size:17px;padding:13px}
+</style>
+<section class="scr" id="rv"><div class="fr" id="rvF">
+  <div class="bar"><i id="rvBar"></i></div>
+  <div class="hd"><img class="me" alt="" data-me style="width:34px;height:34px;border-width:2px"><b data-name></b><span class="lbl" id="rvL"></span><button class="x" id="rvX" aria-label="Close">×</button></div>
+  <button class="tapz" id="rvTap" aria-label="Pause or play"></button><span class="bigp" id="rvBig">▶</span>
+  <div class="rail"><div><button id="rvHeart" aria-label="Like">♥</button>Like</div><div><button id="rvShare" aria-label="Copy link">↗</button>Share</div></div>
+  <div class="ft">
+    <div class="vc" id="rvVC"><button id="rvPlay" aria-label="Pause">❚❚</button><span id="rvCur">0:00</span><input type="range" id="rvSeek" min="0" max="1000" value="0" aria-label="Seek"><span id="rvDur">0:00</span><button id="rvMute" aria-label="Sound">🔇</button><button id="rvRe" aria-label="Replay">↺</button></div>
+    <h2 id="rvT"></h2><p id="rvP"></p><button class="code" id="rvCode"></button><div class="acts" id="rvA"></div>
+    <div class="brand">VIXEN<span>GAMES</span></div>
+  </div>
+</div></section>
+
+<!-- confetti and not-found -->
+<style>
+.conf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall 2.6s ease-in forwards;pointer-events:none;z-index:40}
+@keyframes fall{to{transform:translateY(110dvh) rotate(600deg)}}
+#nf{justify-content:center;align-items:center;text-align:center;color:var(--cream);gap:14px}
+</style>
+<section class="scr" id="nf"><h1 style="font-size:40px">Game not found</h1><a class="btn" href="/">VIXENGAMES</a></section>
+</div>
+
+<script>
+{
+const $=(s)=>document.querySelector(s), $$=(s)=>[...document.querySelectorAll(s)];
+let AC; const tone=(f,d=.1,type='triangle',v=.18,at=0)=>{if(C?.sound===false)return;try{AC??=new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}};
+const buzz=(p)=>{try{navigator.vibrate?.(p)}catch(e){}};
+const chime=()=>[0,4,7,12].forEach((s,i)=>tone(523*2**(s/12),.25,'triangle',.18,i*.07));
+const esc=(t)=>String(t??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let C=null,timers=[];const stopTimers=()=>{timers.forEach(clearInterval);timers=[]};
+const slug=(location.pathname.match(/^\/play\/([\w-]+)/)||[])[1]||new URLSearchParams(location.search).get('g');
+const scr=(id)=>{stopTimers();$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id))};
+
+/* ---------- full-screen reveal ---------- */
+const fmt=(t)=>isFinite(t)?`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`:'0:00';
+const vid=()=>$('#rvF video.m');
+const flash=(ch)=>{$('#rvBig').textContent=ch;$('#rvBig').classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>$('#rvBig').classList.remove('on'),550)};
+const sync=()=>{const v=vid();if(!v)return;$('#rvPlay').textContent=v.paused?'▶':'❚❚';$('#rvMute').textContent=v.muted?'🔇':'🔊'};
+let seeking=false;
+const reveal=({media,label,title,text,code,acts})=>{
+  const f=$('#rvF');f.querySelectorAll('.m').forEach(x=>x.remove());
+  const isV=/\.(mp4|webm|mov)(\?|$)/i.test(media||'');const m=document.createElement(isV?'video':'img');m.className='m';m.src=media;
+  m.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover'+(isV?'':';animation:kb 9s ease-out both');
+  if(isV){m.muted=true;m.playsInline=true;m.setAttribute('playsinline','');m.autoplay=true;
+    m.addEventListener('timeupdate',()=>{const p=m.currentTime/m.duration||0;$('#rvBar').style.width=p*100+'%';if(!seeking)$('#rvSeek').value=p*1000;$('#rvCur').textContent=fmt(m.currentTime)});
+    m.addEventListener('loadedmetadata',()=>{$('#rvDur').textContent=fmt(m.duration)});m.addEventListener('play',sync);m.addEventListener('pause',sync);m.addEventListener('ended',()=>{sync();flash('↺')})}
+  else $('#rvBar').style.width='100%';
+  f.prepend(m);$('#rvVC').style.display=isV?'flex':'none';$('#rvTap').style.display=isV?'':'none';$('#rvSeek').value=0;$('#rvCur').textContent='0:00';$('#rvDur').textContent='0:00';
+  $('#rvL').textContent=label;$('#rvT').textContent=title;$('#rvP').textContent=text||'';
+  $('#rvCode').style.display=code?'':'none';$('#rvCode').textContent=(C.codeTitle||'Tap to copy')+': '+(code||'');$('#rvCode').dataset.c=code||'';
+  $('#rvA').innerHTML=acts.map((a,i)=>`<button class="btn ${i?'pink':''}" data-a="${i}">${esc(a[0])}</button>`).join('');$('#rvA').style.gridTemplateColumns=acts.length>1?'1fr 1fr':'1fr';
+  $$('#rvA [data-a]').forEach(b=>b.onclick=()=>{closeRv();acts[+b.dataset.a][1]()});
+  $('#rv').classList.add('on');buzz([20,30,60]);chime();confetti();if(isV){m.play().catch(()=>{});sync()}};
+const closeRv=()=>{$('#rv').classList.remove('on');vid()?.pause()};
+$('#rvX').onclick=closeRv;
+$('#rvTap').onclick=()=>{const v=vid();if(!v)return;if(v.paused){v.play().catch(()=>{});flash('▶')}else{v.pause();flash('❚❚')}sync()};
+$('#rvPlay').onclick=$('#rvTap').onclick;
+$('#rvMute').onclick=()=>{const v=vid();if(!v)return;v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});sync()};
+$('#rvRe').onclick=()=>{const v=vid();if(!v)return;v.currentTime=0;v.play().catch(()=>{});flash('↺');sync()};
+$('#rvSeek').addEventListener('input',()=>{const v=vid();if(!v||!v.duration)return;seeking=true;v.currentTime=$('#rvSeek').value/1000*v.duration;$('#rvCur').textContent=fmt(v.currentTime)});
+$('#rvSeek').addEventListener('change',()=>{seeking=false});
+$('#rvHeart').onclick=(e)=>{e.currentTarget.classList.toggle('on');tone(988,.12);buzz(10)};
+$('#rvShare').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#rvShare').textContent='✓'}catch(e){}};
+$('#rvCode').onclick=async()=>{const c=$('#rvCode').dataset.c;try{await navigator.clipboard.writeText(c);$('#rvCode').textContent='Copied: '+c}catch(e){$('#rvCode').textContent='Code: '+c}};
+const confetti=()=>{for(let i=0;i<34;i++){const c=document.createElement('span');c.className='conf';c.style.left=(i*29%100)+'%';c.style.background=['var(--cream)','var(--pink)','#ffd166','var(--red)'][i%4];c.style.animationDelay=(i%9)*.08+'s';$('#app').appendChild(c);setTimeout(()=>c.remove(),3200)}};
+const lost=(title,text,img,again)=>{stopTimers();$('#rT').textContent=title;$('#rX').textContent=text;$('#rImg').src=img;$('#res').classList.add('on');$('#rAgain').onclick=()=>{$('#res').classList.remove('on');again()};[392,330,262].forEach((f,i)=>tone(f,.25,'triangle',.18,i*.14))};
+
+/* ---------- spin the bottle ---------- */
+const spinGame=()=>{
+  const G=C.spin,SEG=G.slots,N=SEG.length;let ang=Math.random()*360,spinning=false,raf=0,spins=G.spins??3,lastSeg=-1;
+  $('#spinFace').src=G.center||C.creator.avatar;
+  $('#segs').style.background=`conic-gradient(${SEG.map((s,i)=>`${i%2?'var(--pink)':'#e8305a'} ${i*360/N}deg ${(i+1)*360/N}deg`).join(',')})`;
+  $('#segs').innerHTML=SEG.map((s,i)=>{const a=(i+.5)*2*Math.PI/N-Math.PI/2;return `<div class="lab"><span style="left:${Math.cos(a)*38}cqw;top:${Math.sin(a)*38}cqw;color:${i%2?'var(--deep)':'var(--cream)'}">${esc(s.label)}</span></div>`}).join('');
+  const bottle=$('#bottle');const place=()=>{bottle.style.transform=`translate(-50%,-50%) rotate(${ang}deg)`};
+  const segAt=(a)=>Math.floor((((a%360)+360)%360)/(360/N));
+  const setSpins=()=>{$('#spins').textContent=spins+(spins===1?' spin':' spins')};
+  const landed=(i)=>{const s=SEG[i];if(s.again)spins++;setSpins();$('#spinMsg').textContent=spins?'Spin again':'No spins left';
+    setTimeout(()=>reveal({media:s.media,label:C.title,title:s.label,text:s.text,code:s.prize?C.code:'',acts:[[spins?'SPIN AGAIN':'PLAY AGAIN',()=>{if(!spins){spins=G.spins??3;setSpins()}}],[(C.creator.cta||'SEE MORE').toUpperCase(),()=>{if(C.creator.link)location.href=C.creator.link}]]}),450)};
+  const go=(power=Math.random())=>{if(spinning||spins<=0)return;spins--;setSpins();spinning=true;$('#spinMsg').textContent='Spinning…';
+    const dir=Math.random()<.5?-1:1,turns=3+Math.floor(power*3+Math.random()*2),land=Math.random()*360,total=dir*(turns*360+land),dur=2400+power*1600+Math.random()*1000,start=ang,t0=performance.now(),settle=dir*(4+Math.random()*6);
+    tone(260+Math.random()*80,.25,'sine',.15);cancelAnimationFrame(raf);
+    const step=(now)=>{const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,4),over=t>.85?Math.sin((t-.85)/.15*Math.PI)*settle:0;ang=start+total*e+over;place();
+      const sg=segAt(ang);if(sg!==lastSeg){lastSeg=sg;tone(1300+Math.random()*200,.025,'square',.05);if(t<.7)buzz(2)}
+      if(t<1)raf=requestAnimationFrame(step);else{ang=start+total;place();spinning=false;landed(segAt(ang))}};raf=requestAnimationFrame(step)};
+  $('#spinBtn').onclick=()=>go(Math.random());
+  let drag=null;bottle.onpointerdown=(e)=>{if(spinning)return;bottle.setPointerCapture(e.pointerId);const r=$('#wheel').getBoundingClientRect();drag={cx:r.left+r.width/2,cy:r.top+r.height/2,a:Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2)),t:performance.now(),w:0}};
+  bottle.onpointermove=(e)=>{if(!drag)return;const a=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx);let d=(a-drag.a)*180/Math.PI;if(d>180)d-=360;if(d<-180)d+=360;const t=performance.now();drag.w=d/Math.max(1,t-drag.t);ang+=d;place();drag.a=a;drag.t=t};
+  bottle.onpointerup=()=>{if(!drag)return;const w=Math.abs(drag.w);drag=null;if(w>.15)go(Math.min(1,w/1.5))};
+  setSpins();place();scr('spin')};
+
+/* ---------- flip and match ---------- */
+const matchGame=()=>{
+  const G=C.match,P=G.photos.slice(0,6),secs=G.seconds??60;let open=[],busy=false,pairs=0,moves=0,left=secs;
+  const hud=()=>{const v=$('.bgv');if(v){const k=(P.length-pairs)/P.length;v.style.filter=`blur(${18*k}px) brightness(${.8+.2*(1-k)})`;v.style.transform=`scale(${1+.1*k})`;v.play?.().catch(()=>{})}
+    $('#mTime').textContent=left+'s';$('#mPairs').textContent=`${pairs} / ${P.length} pairs`;$('#mMoves').textContent=moves+' moves'};
+  const deck=[...P,...P].map((p,i)=>({p,i})).sort(()=>Math.random()-.5);
+  $('#board').style.gridTemplateRows=`repeat(${Math.ceil(deck.length/3)},minmax(0,1fr))`;
+  $('#board').innerHTML=(G.video?`<video class="bgv" src="${esc(G.video)}" autoplay muted loop playsinline></video>`:'')+deck.map((c,i)=>`<button class="cd" data-p="${P.indexOf(c.p)}" aria-label="Hidden card" style="animation-delay:${i*.04}s"><span class="in"><span class="b">?</span><span class="f"><img src="${esc(c.p)}" alt=""></span></span></button>`).join('');
+  hud();scr('match');
+  timers.push(setInterval(()=>{left--;hud();if(left<=5&&left>0)tone(2000,.03,'square',.05);if(left<=0)lost("Time's up",`You found ${pairs} of ${P.length} pairs.`,P[0],matchGame)},1000));
+  $('#board').onclick=(e)=>{const c=e.target.closest('.cd');if(!c||busy||c.classList.contains('open')||c.classList.contains('done'))return;
+    c.classList.add('open');c.setAttribute('aria-label','Open card');tone(1100,.05);buzz(5);open.push(c);if(open.length<2)return;
+    moves++;busy=true;const [a,b]=open;
+    if(a.dataset.p===b.dataset.p){setTimeout(()=>{a.classList.add('done');b.classList.add('done');tone(784,.18);tone(988,.2,'triangle',.16,.08);buzz(25);pairs++;hud();open=[];busy=false;
+        if(pairs===P.length){stopTimers();const R=G.reward||{};setTimeout(()=>reveal({media:R.media||G.video||P[0],label:C.title,title:R.title||'You win!',text:(R.text||'All pairs found in {moves} moves, {left}s left.').replace('{moves}',moves).replace('{left}',left),code:C.code,acts:[['PLAY AGAIN',matchGame],[(C.creator.cta||'SEE MORE').toUpperCase(),()=>{if(C.creator.link)location.href=C.creator.link}]]}),1800)}},350)}
+    else{setTimeout(()=>{a.classList.add('shake');b.classList.add('shake');tone(180,.18,'sawtooth',.08);buzz(40)},380);setTimeout(()=>{a.classList.remove('open','shake');b.classList.remove('open','shake');open=[];busy=false;hud()},950)}}};
+
+/* ---------- spot the difference ---------- */
+const spotGame=()=>{
+  const G=C.spot,DIFFS=G.differences,N=DIFFS.length,[IW,IH]=G.size||[1000,1333],secs=G.seconds??90,need=G.minToReward??Math.ceil(N/2);
+  let found=[],left=secs,score=0,misses=0;
+  $('#sdA').src=G.original;$('#sdB').src=G.changed;$('#sTag').textContent=`${N} things changed`;$$('.pic').forEach(p=>p.style.aspectRatio=`${IW}/${IH}`);
+  $$('.ring,.miss').forEach(x=>x.remove());
+  const hud=()=>{$('#sTime').textContent=Math.max(0,left)+'s';$('#sFound').textContent=`${found.length} / ${N} found`;$('#sScore').textContent=score+' pts'};
+  const box=(el)=>{const r=el.getBoundingClientRect(),b=el.clientLeft;return {l:r.left+b,t:r.top+b,w:el.clientWidth,h:el.clientHeight}};
+  const ringAt=(i)=>['#pA','#pB'].forEach(id=>{const el=$(id),c=box(el),d=DIFFS[i],k=document.createElement('span');k.className='ring';
+    const rr=Math.max(26,d.r*c.w*1.1);Object.assign(k.style,{left:d.x*c.w+'px',top:d.y*c.h+'px',width:rr*2+'px',height:rr*2+'px'});el.appendChild(k)});
+  const end=()=>{stopTimers();const n=found.length;if(n===N)score+=left*10;
+    $('#srT').textContent=n===N?`All ${N} found!`:`${n} of ${N} found`;$('#srScore').textContent=score;$('#srTime').textContent=Math.max(0,left)+'s';$('#srMiss').textContent=misses;
+    $('#srTiles').innerHTML=DIFFS.map((d,i)=>{const w=Math.max(d.r*3,.16),h=w*IW/IH,ok=found.includes(i);return `<div class="cell"><div class="tl ${ok?'':'no'}" style="background-image:url('${esc(G.changed)}');background-size:${100/w}% auto;background-position:${Math.min(100,Math.max(0,(d.x-w/2)/(1-w)*100))}% ${Math.min(100,Math.max(0,(d.y-h/2)/(1-h)*100))}%"><i>${ok?'✓':'✕'}</i></div><span>${esc(d.label||'')}</span></div>`}).join('');
+    $('#srWatch').style.display=n>=need?'':'none';$('#sr').classList.add('on');if(n>=need){chime();buzz([30,40,60])}else[392,330,262].forEach((f,k)=>tone(f,.25,'triangle',.18,k*.14))};
+  const tap=(e)=>{if(!$('#spot').classList.contains('on'))return;const el=e.currentTarget,c=box(el),x=(e.clientX-c.l)/c.w,y=(e.clientY-c.t)/c.h;
+    const i=DIFFS.findIndex((d,j)=>!found.includes(j)&&Math.hypot(x-d.x,(y-d.y)*IH/IW)<Math.max(d.r*1.25,.05));
+    if(i>=0){found.push(i);score+=100*found.length;ringAt(i);tone(784,.15);tone(1175,.2,'triangle',.15,.07);buzz(25);hud();if(found.length===N)setTimeout(end,600)}
+    else{const m=document.createElement('span');m.className='miss';m.textContent='✕';m.style.left=e.clientX-c.l+'px';m.style.top=e.clientY-c.t+'px';el.appendChild(m);setTimeout(()=>m.remove(),700);
+      misses++;score=Math.max(0,score-25);left=Math.max(0,left-3);hud();tone(160,.15,'sawtooth',.08);buzz([15,30,15]);$('#pics').classList.add('shake');setTimeout(()=>$('#pics').classList.remove('shake'),350)}};
+  $('#pA').onclick=tap;$('#pB').onclick=tap;$('#sDone').onclick=end;
+  $('#hint').onclick=()=>{const i=DIFFS.findIndex((d,j)=>!found.includes(j));if(i<0)return;left=Math.max(0,left-10);hud();const el=$('#pB'),c=box(el),d=DIFFS[i],k=document.createElement('span');k.className='miss';k.textContent='?';Object.assign(k.style,{left:d.x*c.w+'px',top:d.y*c.h+'px',animationDuration:'1.6s'});el.appendChild(k);setTimeout(()=>k.remove(),1600)};
+  $('#srAgain').onclick=()=>{$('#sr').classList.remove('on');spotGame()};
+  $('#srWatch').onclick=()=>{$('#sr').classList.remove('on');const R=G.reward||{};reveal({media:R.media||G.original,label:C.title,title:R.title||'Nice eye.',text:(R.text||'{found} of {total} found, {score} points.').replace('{found}',found.length).replace('{total}',N).replace('{score}',score),code:C.code,acts:[['PLAY AGAIN',spotGame],[(C.creator.cta||'SEE MORE').toUpperCase(),()=>{if(C.creator.link)location.href=C.creator.link}]]})};
+  addEventListener('resize',()=>{$$('.ring').forEach(r=>r.remove());found.forEach(ringAt)});
+  hud();scr('spot');timers.push(setInterval(()=>{left--;hud();if(left<=0)end()},1000))};
+
+/* ---------- boot: read the creator's JSON ---------- */
+const GAMES={spin:spinGame,match:matchGame,spot:spotGame};
+fetch(`/games/${encodeURIComponent(slug||'')}.json`).then(r=>r.ok?r.json():Promise.reject()).then((cfg)=>{
+  C=cfg;if(!GAMES[C.game])throw 0;
+  const T=C.theme||{},root=document.documentElement.style;
+  for(const k of ['red','deep','pink','blush','cream','ink'])if(T[k])root.setProperty('--'+k,T[k]);
+  if(T.font){root.setProperty('--font',`'${T.font}'`);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(T.font)}&display=swap`;document.head.appendChild(l)}
+  if(C.bezel==='holo')$('#rv').classList.add('holo');else if(C.bezel){root.setProperty('--bz',C.bezel);root.setProperty('--bzg',C.bezel+'73')}
+  document.title=`${C.title} · ${C.creator.name}`;
+  $$('[data-me]').forEach(i=>i.src=C.creator.avatar);$$('[data-name]').forEach(n=>n.textContent=C.creator.name);$$('[data-title]').forEach(n=>n.textContent=C.title);
+  $('#iImg').src=C.cover||C.creator.avatar;$('#iT').textContent=C.title;$('#iP').textContent=C.tagline||'';$('#iMe').src=C.creator.avatar;$('#iName').textContent=C.creator.name;
+  $('#iGo').onclick=()=>{tone(660,.08);GAMES[C.game]()};
+  // warm the images and the first video
+  [C.cover,...(C.match?.photos||[]),C.spot?.original,C.spot?.changed].filter(Boolean).forEach(s=>{const i=new Image();i.src=s});
+}).catch((e)=>{console.log("boot failed",e);scr("nf")});
+}
+</script>
+</body>
+</html>

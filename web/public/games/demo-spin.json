@@ -1,0 +1,72 @@
+{
+  "creator": {
+    "name": "Your creator",
+    "avatar": "/games/demo/m1.jpg",
+    "link": "https://vixenmail.xyz",
+    "cta": "See more of me"
+  },
+  "code": "KISS20",
+  "codeTitle": "Tap to copy",
+  "bezel": "#ff9cc2",
+  "theme": {
+    "red": "#d81f45",
+    "deep": "#a3122f",
+    "pink": "#ff9cc2",
+    "blush": "#ffd3e3",
+    "cream": "#fff4ec",
+    "ink": "#3b0716",
+    "font": "Titan One"
+  },
+  "game": "spin",
+  "title": "Spin the bottle",
+  "tagline": "Flick the bottle. Wherever it lands, I'm yours.",
+  "cover": "/games/demo/m1.jpg",
+  "spin": {
+    "spins": 3,
+    "center": "/games/demo/m1.jpg",
+    "slots": [
+      {
+        "label": "Truth",
+        "text": "Ask me anything. I answer every one tonight.",
+        "media": "/games/demo/m2.mp4"
+      },
+      {
+        "label": "Dare",
+        "text": "Tell me what to wear in my next post.",
+        "media": "/games/demo/m4.jpg"
+      },
+      {
+        "label": "Prize",
+        "text": "You unlocked my private clip. Your code is below.",
+        "media": "/games/demo/m1.mp4",
+        "prize": true
+      },
+      {
+        "label": "Spin again",
+        "text": "The bottle likes you. Go again.",
+        "media": "/games/demo/m3.jpg",
+        "again": true
+      },
+      {
+        "label": "Secret",
+        "text": "I tell you something nobody knows.",
+        "media": "/games/demo/m5.mp4"
+      },
+      {
+        "label": "Truth",
+        "text": "What do you think I am thinking right now?",
+        "media": "/games/demo/m2.jpg"
+      },
+      {
+        "label": "Dare",
+        "text": "Name my next game. I will make it.",
+        "media": "/games/demo/m4.mp4"
+      },
+      {
+        "label": "Kiss",
+        "text": "Send me one back and I will reply.",
+        "media": "/games/demo/m3.mp4"
+      }
+    ]
+  }
+}

@@ -57,6 +57,9 @@ async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname, m = req.method;
   let mt;
 
+  // Creator games: one engine page, the game comes from /games/<slug>.json
+  if (m === 'GET' && /^\/play\/[\w-]+\/?$/.test(path)) { const r = await env.ASSETS.fetch(new Request(new URL('/play', url))); return new Response(r.body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } }); }
+
   // Uploaded photos and videos. Keys are random, so a file is only reachable by whoever was given its address.
   if ((mt = path.match(/^\/media\/(m\/[0-9a-f-]{36})$/)) && m === 'GET') {
     const obj = await env.MEDIA.get(mt[1]);

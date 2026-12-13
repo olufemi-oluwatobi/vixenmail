@@ -29,6 +29,8 @@ npm run deploy      # builds web/ and deploys the Worker
 - `src/payments.js`: Bachs checkout and signed webhook. Only the webhook credits a plan.
 - `src/clerk-auth.js`: verifies Clerk session tokens against the instance JWKS.
 
+Creator games (spin the bottle, flip & match, spot the difference) run from one JSON per creator: see `web/public/games/README.md`.
+
 Not in v1: media uploads (prize and cover images are links), chat, bonus rounds.
 
 ## Deploys

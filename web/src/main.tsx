@@ -8,8 +8,6 @@ import { Dashboard } from './pages/Dashboard';
 import { Fan } from './pages/Fan';
 import { Profile } from './pages/Profile';
 import { Style } from './pages/Style';
-import { Play } from './play/Play';
-import { Aim } from './play/Aim';
 import { SignInSheet } from './SignInSheet';
 
 // Old #/ links keep working.
@@ -23,9 +21,6 @@ function Routes() {
   if (path === '/dashboard') return <Dashboard />;
   const c = path.match(/^\/c\/([^/]+)$/);
   if (c) return <Profile key={c[1]} id={c[1]} />;
-  const pl = path.match(/^\/play\/([\w-]+)$/);
-  if (pl) return <Play key={pl[1]} slug={pl[1]} />;
-  if (path === '/aim') return <Aim />;
   if (path === '/style' || path === '/style.html') return <Style />;
   if (path === '/games') return <Games />;
   return <div style={{ display: 'flex', justifyContent: 'center', background: '#120A1A', minHeight: '100vh' }}><MainDesign /></div>;

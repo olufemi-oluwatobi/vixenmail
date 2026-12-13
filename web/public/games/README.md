@@ -1,44 +1,46 @@
 # Creator games
 
-One JSON file per creator. Add `web/public/games/<slug>.json`, push to `main`, and the game is live at
-`https://vixenmail.xyz/play/<slug>`. Use lowercase letters, numbers and dashes in the slug.
+One JSON file per game. Add `web/public/games/<slug>.json` (lowercase letters, numbers, dashes), push to `main`,
+and the game is live at `https://vixenmail.xyz/play/<slug>`. Put her photos and videos next to it, for example in
+`web/public/games/<slug>/`, or use any https link. Videos: `.mp4` or `.webm`, vertical. Photos: `.jpg` or `.png`.
 
-Video for the creator: `node scripts/record-game.mjs <slug>` (the game plays itself; saves `videos/<slug>/<slug>.mp4`).
-Preview the autoplay in a browser: `https://vixenmail.xyz/play/<slug>?auto=1`.
+Demos: `/play/demo-spin`, `/play/demo-match`, `/play/demo-spot` (see the files of the same name).
 
-## Fields
-
-| Field | What it does |
-|---|---|
-| `game` | `"match"`: memory match; every pair found sharpens the hidden reveal photo |
-| `creator.name`, `handle`, `avatar`, `cover` | Shown on the intro; `cover` is the big intro photo |
-| `creator.link`, `cta` | The button on the win and game-over screens (her page) |
-| `skin` | `"photocard"` (glossy card), `"mac"` (retro window), `"noir"` (dark luxe) |
-| `font.display`, `font.body` | Any Google Fonts family name, e.g. `"Anton"`, `"Silkscreen"`, `"VT323"`, `"Playfair Display"` |
-| `colors.bg`, `panel`, `accent`, `text`, `muted` | Any CSS colors |
-| `background.image`, `color`, `blur`, `dim`, `pattern` | Atmosphere behind everything; `pattern`: `grid`, `dots`, `checker`, `scanlines`, `none` |
-| `watermark.text`, `opacity` | Tiled on card backs and the intro photo, and in the corner |
-| `sound.theme`, `volume` | `glass`, `arcade` or `soft`; all sounds are generated, no files |
-| `photos` | Her photos; these are the card faces. Need at least as many as the biggest level's pairs |
-| `levels` | `[{ "cols": 3, "rows": 2, "seconds": 30 }, ...]` played in order; cols × rows must be even |
-| `reveal.image` | The photo hidden under the board, fully revealed on a win |
-| `prize.title`, `code`, `link` | Shown on the win screen (tap to copy the code) |
-| `copy.title`, `tagline`, `win`, `lose` | All the words |
-| `credit` | Small text in the corner (photo credits) |
-
-Photos must be URLs the browser can load (her own hosting, or upload to our media bucket).
-
-## Darts (`"game": "darts"`)
-
-Her photo is the board; one spot on it (her nose, her heart…) is the bullseye. Set the spot at `/aim`: paste her photo link,
-tap the spot, zoom so the photo fills the board, copy. Board geometry and scoring come from `@dartbot/dartboard` (MIT).
+## Fields every game has
 
 | Field | What it does |
 |---|---|
-| `darts.image`, `spot`, `zoom` | From `/aim` |
-| `darts.darts`, `target` | How many darts, and the score that wins |
-| `darts.bullText` | What pops up on a bullseye, e.g. `"RIGHT ON MY NOSE!"` |
-| `darts.wire` | Colour of the thin lines over her photo |
-| `darts.sway` | How much the aim trembles (1 = normal) |
-| `darts.dart.preset` | `classic`, `cupid` or `pin`; `color` and `scale` change them |
-| `darts.dart.image`, `width`, `ratio`, `tip` | Her own dart: any SVG/PNG link, its width, height ÷ width, and where its point is (fractions) |
+| `game` | `"spin"`, `"match"` or `"spot"` |
+| `title`, `tagline`, `cover` | The intro screen: big photo, title, one line |
+| `creator.name`, `avatar`, `link`, `cta` | Shown on every screen; `link` is where her button goes (her page) |
+| `code`, `codeTitle` | The prize code shown on wins; `codeTitle` is the text before it |
+| `bezel` | Colour of the frame around the full-screen video/photo reveal, or `"holo"` |
+| `theme.red`, `deep`, `pink`, `blush`, `cream`, `ink`, `font` | Colours and the title font (any Google Font). Leave out for the VixenGames defaults |
+| `sound` | `false` to turn the sounds off |
+
+## Spin the bottle: `"spin"`
+
+| Field | What it does |
+|---|---|
+| `spin.spins` | How many spins a fan gets |
+| `spin.center` | Her photo in the middle of the wheel |
+| `spin.slots[]` | The sections, clockwise from the top. Each: `label`, `text`, `media` (video or photo shown full screen when the bottle lands there), `prize: true` to show the code, `again: true` for a free spin |
+
+## Flip & match: `"match"`
+
+| Field | What it does |
+|---|---|
+| `match.photos` | 6 of her photos: the card faces (12 cards, 6 pairs) |
+| `match.video` | Plays behind the board; every pair found clears cards away and sharpens it |
+| `match.seconds` | Time limit |
+| `match.reward.media`, `title`, `text` | The full-screen reveal on a win. `{moves}` and `{left}` fill in |
+
+## Spot the difference: `"spot"`
+
+| Field | What it does |
+|---|---|
+| `spot.original`, `spot.changed` | The photo, and the copy with things changed (same size) |
+| `spot.size` | `[width, height]` of the photos in pixels |
+| `spot.differences[]` | Each change: `x`, `y` (centre, as fractions of the width and height), `r` (radius as a fraction of the width), `label` (shown on the results) |
+| `spot.seconds`, `spot.minToReward` | Time limit; how many finds unlock the reward |
+| `spot.reward.media`, `title`, `text` | The full-screen reveal. `{found}`, `{total}`, `{score}` fill in |

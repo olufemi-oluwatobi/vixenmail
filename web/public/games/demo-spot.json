@@ -1,0 +1,71 @@
+{
+  "creator": {
+    "name": "Your creator",
+    "avatar": "/games/demo/m5.jpg",
+    "link": "https://vixenmail.xyz",
+    "cta": "See more of me"
+  },
+  "code": "KISS20",
+  "codeTitle": "Tap to copy",
+  "bezel": "#ff9cc2",
+  "theme": {
+    "red": "#d81f45",
+    "deep": "#a3122f",
+    "pink": "#ff9cc2",
+    "blush": "#ffd3e3",
+    "cream": "#fff4ec",
+    "ink": "#3b0716",
+    "font": "Titan One"
+  },
+  "game": "spot",
+  "title": "Spot the difference",
+  "tagline": "I changed 5 things. Find them before time runs out.",
+  "cover": "/games/demo/sd_a.jpg",
+  "spot": {
+    "original": "/games/demo/sd_a.jpg",
+    "changed": "/games/demo/sd_b.jpg",
+    "size": [
+      1000,
+      1333
+    ],
+    "seconds": 90,
+    "minToReward": 3,
+    "differences": [
+      {
+        "x": 0.8952,
+        "y": 0.2417,
+        "r": 0.0684,
+        "label": "Window marks gone"
+      },
+      {
+        "x": 0.7812,
+        "y": 0.79,
+        "r": 0.0911,
+        "label": "Bench stripe turned black"
+      },
+      {
+        "x": 0.3438,
+        "y": 0.415,
+        "r": 0.0456,
+        "label": "Deeper lips"
+      },
+      {
+        "x": 0.3047,
+        "y": 0.3965,
+        "r": 0.0358,
+        "label": "New beauty mark"
+      },
+      {
+        "x": 0.4427,
+        "y": 0.8398,
+        "r": 0.0488,
+        "label": "Knob under the bench gone"
+      }
+    ],
+    "reward": {
+      "media": "/games/demo/sd_a.mp4",
+      "title": "Nice eye.",
+      "text": "{found} of {total} found, {score} points. Here is your reward."
+    }
+  }
+}
