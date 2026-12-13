@@ -223,13 +223,12 @@ function Game({ cfg }: { cfg: GameConfig }) {
   return (<div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: cfg.background?.color || c.bg, color: c.text, touchAction: 'manipulation', userSelect: 'none' }}>
     <style>{`
       .vg-btn{transition:transform .18s cubic-bezier(.2,1.6,.4,1)} .vg-btn:active{transform:translateY(4px) scale(.97)}
-      .vg-card{transition:transform .45s cubic-bezier(.2,1.25,.4,1), opacity .35s, filter .35s; transform-style:preserve-3d}
-      .vg-card:active{scale:.95}
+      .vg-tap:active{scale:.95}
       @keyframes vg-in{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
       @keyframes vg-pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.4)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(.95)}}
       @keyframes vg-shake{20%{transform:translate(-7px,2px) rotate(-.7deg)}40%{transform:translate(7px,-2px) rotate(.7deg)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,0)}}
       @keyframes vg-breathe{50%{transform:scale(1.035)}}
-      @keyframes vg-deal{from{opacity:0;transform:translateY(40px) rotate(-8deg) scale(.7)}}
+      @keyframes vg-deal{from{opacity:0;translate:0 40px;rotate:-8deg;scale:.7}}
       @keyframes vg-glow{50%{box-shadow:0 0 0 4px ${c.accent}, 0 0 28px ${c.accent}}}
     `}</style>
 
@@ -275,14 +274,17 @@ function Game({ cfg }: { cfg: GameConfig }) {
           <img src={revealSrc} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', filter: `blur(${blurNow}px)`, transform: `scale(${1 + blurNow / 200})`, transition: 'filter .8s, transform .8s' }} />
           <div style={{ position: 'absolute', inset: 0, padding: 10, containerType: 'size', display: 'grid', placeItems: 'center' }}>
           <div style={{ width: `min(100cqw, calc((100cqh - ${(lvCfg.rows - 1) * 8}px) * ${lvCfg.cols * 0.75 / lvCfg.rows} + ${(lvCfg.cols - 1) * 8}px))`, display: 'grid', gridTemplateColumns: `repeat(${lvCfg.cols}, 1fr)`, gap: 8, perspective: 900 }}>
-            {cards.map((card, i) => (<button key={card.id + '-' + lv} onClick={() => flip(card)} aria-label={card.open ? 'Open card' : 'Hidden card'} className="vg-card"
-              style={{ position: 'relative', aspectRatio: '3 / 4', border: 0, padding: 0, background: 'transparent', cursor: 'pointer', opacity: card.gone ? 0 : 1, transform: card.open || card.gone ? 'rotateY(180deg)' : 'none', pointerEvents: card.gone ? 'none' : 'auto', animation: `vg-deal .5s ${i * 0.04}s both` }}>
-              <span style={{ ...S.cardBack, position: 'absolute', inset: 0, backfaceVisibility: 'hidden', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
-                {wm && <span style={wmLayer(0.22, 10)} />}
-                <span style={{ ...S.title, fontSize: 'clamp(18px, 6vw, 30px)', textShadow: S.window ? 'none' : (S.title.textShadow as string), color: S.window ? (S.panel.background as string) : '#fff' }}>{S.window ? '?' : '♥'}</span>
-              </span>
-              <span style={{ ...S.cardFace, position: 'absolute', inset: 0, backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', overflow: 'hidden', animation: card.open && picked.length === 2 && cards.filter((x) => x.open && !x.gone).every((x) => x.pair === card.pair) ? 'vg-glow .4s' : undefined }}>
-                <img src={card.src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            {cards.map((card, i) => (<button key={card.id + '-' + lv} onClick={() => flip(card)} aria-label={card.open ? 'Open card' : 'Hidden card'} className="vg-tap"
+              style={{ position: 'relative', aspectRatio: '3 / 4', border: 0, padding: 0, background: 'transparent', cursor: 'pointer', perspective: 800, opacity: card.gone ? 0 : 1, transition: 'opacity .35s .1s', pointerEvents: card.gone ? 'none' : 'auto', animation: `vg-deal .5s ${i * 0.04}s both` }}>
+              {/* the flipping part lives inside, so the deal-in animation never flattens the 3D */}
+              <span style={{ position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transition: 'transform .45s cubic-bezier(.2,1.25,.4,1)', transform: card.open || card.gone ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
+                <span style={{ ...S.cardBack, position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
+                  {wm && <span style={wmLayer(0.22, 10)} />}
+                  <span style={{ ...S.title, fontSize: 'clamp(18px, 6vw, 30px)', textShadow: S.window ? 'none' : (S.title.textShadow as string), color: S.window ? (S.panel.background as string) : '#fff' }}>{S.window ? '?' : '♥'}</span>
+                </span>
+                <span style={{ ...S.cardFace, position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden', transform: 'rotateY(180deg)', overflow: 'hidden', background: '#000' }}>
+                  <img src={card.src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                </span>
               </span>
             </button>))}
           </div></div>
