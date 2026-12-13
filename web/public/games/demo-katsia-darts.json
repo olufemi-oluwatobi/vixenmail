@@ -1,0 +1,69 @@
+{
+  "game": "darts",
+  "creator": {
+    "name": "Katsia",
+    "handle": "@katsia",
+    "avatar": "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=200&h=200&q=80&auto=format&fit=crop&crop=faces",
+    "cover": "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=900&q=80&auto=format&fit=crop",
+    "link": "https://unsplash.com/@endka_1",
+    "cta": "See more of me"
+  },
+  "skin": "photocard",
+  "font": {
+    "display": "Anton",
+    "body": "Inter"
+  },
+  "colors": {
+    "bg": "#1b1f3a",
+    "panel": "rgba(58,78,190,.78)",
+    "accent": "#ff5fa2",
+    "text": "#ffffff",
+    "muted": "#c9d2ff"
+  },
+  "background": {
+    "image": "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=700&q=70&auto=format",
+    "blur": 24,
+    "dim": 0.5,
+    "pattern": "none"
+  },
+  "watermark": {
+    "text": "@KATSIA",
+    "opacity": 0.14
+  },
+  "sound": {
+    "theme": "glass",
+    "volume": 0.6
+  },
+  "photos": [
+    "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564014446-f07ea2da269c?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1723619213903-e94e93a4a9ea?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564451850-8bf04be2799e?w=700&q=80&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1740564474981-a2971bb8201c?w=700&q=80&auto=format&fit=crop"
+  ],
+  "prize": {
+    "title": "20% off my page",
+    "code": "KATSIA20"
+  },
+  "copy": {
+    "title": "Hit my rose",
+    "tagline": "5 darts. Hit the rose. Score 100 to win my code.",
+    "win": "Bullseye, babe.",
+    "lose": "So close."
+  },
+  "credit": "Photos: Katsiaryna Endruszkiewicz on Unsplash",
+  "darts": {
+    "image": "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=1200&q=80&auto=format",
+    "spot": {
+      "x": 0.62,
+      "y": 0.78
+    },
+    "zoom": 1.5,
+    "darts": 5,
+    "target": 100,
+    "sway": 0.42,
+    "speed": 1,
+    "ring": "#ff5fa2"
+  }
+}

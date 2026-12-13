@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { Darts } from './Darts';
 
 /* ---------- config: one JSON per creator, served from /games/<slug>.json ---------- */
 export type GameConfig = {
-  game: 'match';
+  game: 'match' | 'darts';
   creator: { name: string; handle?: string; avatar?: string; cover?: string; link?: string; cta?: string };
   skin?: 'photocard' | 'mac' | 'noir';
   font?: { display?: string; body?: string };
@@ -17,10 +18,11 @@ export type GameConfig = {
   prize?: { title?: string; code?: string; link?: string };
   copy?: { title?: string; tagline?: string; win?: string; lose?: string };
   credit?: string;
+  darts?: { image?: string; spot?: { x: number; y: number }; zoom?: number; darts?: number; target?: number; sway?: number; speed?: number; ring?: string };
 };
 
 /* ---------- sound: synthesized, no files to load ---------- */
-function useSound(cfg: GameConfig) {
+export function useSound(cfg: GameConfig) {
   const ctx = useRef<AudioContext | null>(null);
   const [muted, setMuted] = useState(false);
   const wave: OscillatorType = cfg.sound?.theme === 'arcade' ? 'square' : cfg.sound?.theme === 'soft' ? 'sine' : 'triangle';
@@ -41,13 +43,15 @@ function useSound(cfg: GameConfig) {
     tick: () => tone(2000, 0, 0.03, 'square', vol * 0.15),
     win: () => [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => tone(523.25 * Math.pow(2, s / 12), i * 0.08, 0.3)),
     lose: () => [7, 3, 0, -5].forEach((s, i) => tone(392 * Math.pow(2, s / 12), i * 0.16, 0.28, 'triangle')),
+    whoosh: () => tone(900, 0, 0.09, 'sine', vol * 0.25),
+    thud: (pts: number) => { tone(90, 0, 0.12, 'square', vol * 0.6); if (pts) [0, 7].forEach((s, i) => tone(392 * Math.pow(2, (s + pts / 5) / 12), 0.05 + i * 0.06, 0.16)); },
   };
 }
-const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* not supported */ } };
+export const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* not supported */ } };
 
 /* ---------- skins ---------- */
-type Skin = { frame: CSSProperties; panel: CSSProperties; button: CSSProperties; cardBack: CSSProperties; cardFace: CSSProperties; title: CSSProperties; hud: CSSProperties; window?: boolean };
-function skinOf(cfg: GameConfig): Skin {
+export type Skin = { frame: CSSProperties; panel: CSSProperties; button: CSSProperties; cardBack: CSSProperties; cardFace: CSSProperties; title: CSSProperties; hud: CSSProperties; window?: boolean };
+export function skinOf(cfg: GameConfig): Skin {
   const c = { bg: '#14121c', panel: 'rgba(30,26,44,.8)', accent: '#ff5fa2', text: '#fff', muted: '#bdb6cf', ...cfg.colors };
   const d = `'${cfg.font?.display || 'Anton'}', sans-serif`, b = `'${cfg.font?.body || 'Inter'}', sans-serif`;
   if (cfg.skin === 'mac') return {
@@ -80,7 +84,7 @@ function skinOf(cfg: GameConfig): Skin {
     hud: { fontFamily: d, color: c.text, letterSpacing: '.06em' },
   };
 }
-const patternOf = (p?: string, color = 'rgba(255,255,255,.08)') =>
+export const patternOf = (p?: string, color = 'rgba(255,255,255,.08)') =>
   p === 'grid' ? `linear-gradient(${color} 1px, transparent 1px) 0 0/34px 34px, linear-gradient(90deg, ${color} 1px, transparent 1px) 0 0/34px 34px`
   : p === 'dots' ? `radial-gradient(rgba(0,0,0,.28) 1.2px, transparent 1.4px) 0 0/6px 6px`
   : p === 'checker' ? `conic-gradient(${color} 25%, transparent 0 50%, ${color} 0 75%, transparent 0) 0 0/28px 28px`
@@ -110,10 +114,10 @@ export function Play({ slug }: { slug: string }) {
   }, [slug]);
   if (err) return <div style={{ position: 'fixed', inset: 0, display: 'grid', placeItems: 'center', background: '#111', color: '#fff', fontFamily: 'Inter, sans-serif' }}>{err}</div>;
   if (!cfg) return <div style={{ position: 'fixed', inset: 0, background: '#111' }} />;
-  return <Game cfg={cfg} />;
+  return cfg.game === 'darts' ? <Darts cfg={cfg} /> : <Game cfg={cfg} />;
 }
 
-function Window({ S, c, title, children, style }: { S: Skin; c: Record<string, string>; title: string; children: ReactNode; style?: CSSProperties }) {
+export function Window({ S, c, title, children, style }: { S: Skin; c: Record<string, string>; title: string; children: ReactNode; style?: CSSProperties }) {
   return S.window ? (
     <div style={{ ...S.frame, ...style, display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 8px', borderBottom: `3px solid ${c.text}`, background: `repeating-linear-gradient(0deg, ${c.text} 0 1px, ${S.panel.background as string} 1px 3px)` }}>
@@ -124,12 +128,12 @@ function Window({ S, c, title, children, style }: { S: Skin; c: Record<string, s
     </div>) : <div style={{ ...style, display: 'flex', flexDirection: 'column' }}>{children}</div>;
 }
 
-function Btn({ S, label, onClick, ghost }: { S: Skin; label: string; onClick: () => void; ghost?: boolean }) {
+export function Btn({ S, label, onClick, ghost }: { S: Skin; label: string; onClick: () => void; ghost?: boolean }) {
   return (
     <button className="vg-btn" onClick={() => { buzz(10); onClick(); }} style={{ ...S.button, ...(ghost ? { background: 'transparent', color: S.panel.color as string, boxShadow: 'none' } : {}), width: '100%', padding: '16px 18px', fontSize: 20, cursor: 'pointer' }}>{label}</button>);
 }
 
-function Avatar({ cfg, S, c, size = 44 }: { cfg: GameConfig; S: Skin; c: Record<string, string>; size?: number }) {
+export function Avatar({ cfg, S, c, size = 44 }: { cfg: GameConfig; S: Skin; c: Record<string, string>; size?: number }) {
   return cfg.creator.avatar
     ? <img src={cfg.creator.avatar} alt="" style={{ width: size, height: size, borderRadius: S.window ? 4 : '50%', objectFit: 'cover', border: `2px solid ${S.window ? c.text : '#fff'}` }} />
     : <span style={{ width: size, height: size, borderRadius: '50%', background: c.accent, display: 'grid', placeItems: 'center', fontWeight: 900 }}>{cfg.creator.name[0]}</span>;
