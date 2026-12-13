@@ -56,10 +56,10 @@
   "darts": {
     "image": "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=1400&q=80&auto=format",
     "spot": {
-      "x": 0.5,
-      "y": 0.35
+      "x": 0.378,
+      "y": 0.334
     },
-    "zoom": 2.2,
+    "zoom": 2.4,
     "darts": 6,
     "target": 150,
     "sway": 1

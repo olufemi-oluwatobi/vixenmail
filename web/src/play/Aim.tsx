@@ -6,7 +6,8 @@ import { placeOnBoard } from './aim';
 /** Internal tool: put the bullseye on her nose. Tap the nose, drag to fine-tune, zoom so her face fills the board, copy the JSON. */
 export function Aim() {
   const [url, setUrl] = useState(new URLSearchParams(location.search).get('img') || '');
-  const [spot, setSpot] = useState({ x: 0.5, y: 0.4 }); const [zoom, setZoom] = useState(1.6);
+  const q = new URLSearchParams(location.search);
+  const [spot, setSpot] = useState({ x: +(q.get('x') ?? 0.5), y: +(q.get('y') ?? 0.4) }); const [zoom, setZoom] = useState(+(q.get('z') ?? 1.6));
   const [nat, setNat] = useState({ w: 1000, h: 1400 }); const [copied, setCopied] = useState(false);
   const wrap = useRef<HTMLDivElement>(null); const [size, setSize] = useState(340);
   const drag = useRef<{ x: number; y: number; s: { x: number; y: number }; moved: boolean } | null>(null);
