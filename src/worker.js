@@ -38,6 +38,32 @@ async function playerFrom(req, env, gameId) {
 const all = async (env, sql, ...b) => (await env.DB.prepare(sql).bind(...b).all()).results;
 const publishedCount = (env, cid) => env.DB.prepare("SELECT COUNT(*) AS n FROM games WHERE creator_id = ? AND status != 'draft'").bind(cid).first();
 
+const attr = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const HOOKS = { spin: 'Spin the bottle. Wherever it lands, I’m yours.', match: 'Find the pairs. Every match uncovers more of me.', spot: 'I changed 5 things. Can you find them?' };
+
+/** The game page, with link-preview tags so a pasted link shows the share card on Reddit, X, Discord and iMessage. */
+async function playPage(env, url, slug) {
+  const page = await (await env.ASSETS.fetch(new Request(new URL('/play', url)))).text();
+  let meta = '';
+  const g = await env.ASSETS.fetch(new Request(new URL(`/games/${slug}.json`, url)));
+  if (g.ok) {
+    try {
+      const c = await g.json(), abs = (u) => new URL(u, url.origin).href;
+      let img = c.share?.image;
+      if (!img) { const card = `/games/share/${slug}-og.png`; img = (await env.ASSETS.fetch(new Request(new URL(card, url)))).ok ? card : (c.cover || c.creator?.avatar); }
+      const title = `${c.title} · ${c.creator?.name || 'VixenGames'}`, desc = c.share?.text || c.tagline || HOOKS[c.game] || 'Play my game.';
+      const big = !!(c.share?.image || img?.includes('/share/'));
+      meta = [['og:type', 'website'], ['og:site_name', 'VixenGames'], ['og:title', title], ['og:description', desc], ['og:url', `${url.origin}/play/${slug}`], ['og:image', abs(img)],
+        ...(big ? [['og:image:width', '1200'], ['og:image:height', '630']] : [])].map(([k, v]) => `<meta property="${k}" content="${attr(v)}">`).join('')
+        + [['twitter:card', big ? 'summary_large_image' : 'summary'], ['twitter:title', title], ['twitter:description', desc], ['twitter:image', abs(img)]].map(([k, v]) => `<meta name="${k}" content="${attr(v)}">`).join('')
+        + `<meta name="description" content="${attr(desc)}">`;
+      meta += `<title>${attr(title)}</title>`;
+    } catch {}
+  }
+  const html = meta ? page.replace(/<title>[^<]*<\/title>/, '').replace('<head>', '<head>' + meta) : page;
+  return new Response(html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+}
+
 /** Close games whose timer ran out: no more plays. Players were scored when they played. */
 export async function closeDue(env, t = now()) {
   const r = await env.DB.prepare("UPDATE games SET status = 'closed' WHERE status = 'live' AND ends_at <= ?").bind(t).run();
@@ -58,7 +84,7 @@ async function handle(req, env) {
   let mt;
 
   // Creator games: one engine page, the game comes from /games/<slug>.json
-  if (m === 'GET' && /^\/play\/[\w-]+\/?$/.test(path)) { const r = await env.ASSETS.fetch(new Request(new URL('/play', url))); return new Response(r.body, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' } }); }
+  if (m === 'GET' && /^\/play\/[\w-]+\/?$/.test(path)) return playPage(env, url, path.split('/')[2]);
 
   // Uploaded photos and videos. Keys are random, so a file is only reachable by whoever was given its address.
   if ((mt = path.match(/^\/media\/(m\/[0-9a-f-]{36})$/)) && m === 'GET') {

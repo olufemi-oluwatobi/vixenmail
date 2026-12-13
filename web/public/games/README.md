@@ -44,3 +44,16 @@ Demos: `/play/demo-spin`, `/play/demo-match`, `/play/demo-spot` (see the files o
 | `spot.differences[]` | Each change: `x`, `y` (centre, as fractions of the width and height), `r` (radius as a fraction of the width), `label` (shown on the results) |
 | `spot.seconds`, `spot.minToReward` | Time limit; how many finds unlock the reward |
 | `spot.reward.media`, `title`, `text` | The full-screen reveal. `{found}`, `{total}`, `{score}` fill in |
+
+## Sharing
+
+Every game link unfurls as a card on Reddit, X, Discord, iMessage and WhatsApp. The worker adds the preview tags to `/play/<slug>` from the game's JSON.
+
+- The preview image is `share.image` if it is set. Otherwise it is `/games/share/<slug>-og.png` if that file exists, and otherwise the cover.
+- The preview text is `share.text`, else `tagline`.
+
+```json
+"share": { "image": "/games/share/jane-og.png", "text": "I changed 5 things. Can you find them?" }
+```
+
+Making the cards for a new game: open `/share.html?g=<slug>&f=og` (1200×630, link preview), `&f=post` (1080×1350, Reddit or Instagram post) or `&f=story` (1080×1920, TikTok or IG story). Screenshot the `#c` element at that size once `body[data-ready]` is set. Save the og one as `share/<slug>-og.png`.
