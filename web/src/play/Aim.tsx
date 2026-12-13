@@ -29,11 +29,10 @@ export function Aim() {
       <span style={{ fontSize: 13, color: '#aaa' }}>Paste her photo link. Tap her nose. Drag to fine-tune, zoom so her face fills the board.</span>
       <input style={field} placeholder="https://… photo link" value={url} onChange={(e) => setUrl(e.target.value.trim())} />
       <div ref={wrap} onPointerDown={down} onPointerMove={move} onPointerUp={up} style={{ position: 'relative', width: '100%', aspectRatio: '1', touchAction: 'none', cursor: 'crosshair' }}>
-        <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#1a171c' }} />
-        <div style={{ position: 'absolute', left: size / 2 - scoreR, top: size / 2 - scoreR, width: scoreR * 2, height: scoreR * 2, borderRadius: '50%', overflow: 'hidden', background: '#222' }}>
+                <div style={{ position: 'absolute', left: size / 2 - scoreR, top: size / 2 - scoreR, width: scoreR * 2, height: scoreR * 2, borderRadius: '50%', overflow: 'hidden', background: '#222' }}>
           {url && <img src={url} alt="" draggable={false} style={{ position: 'absolute', left: F.left, top: F.top, width: F.width, height: F.height, maxWidth: 'none', pointerEvents: 'none' }} />}
         </div>
-        <dartbot-dartboard style={{ position: 'absolute', inset: 0, width: size, height: size, pointerEvents: 'none', '--dartbot-board-bg': 'transparent', '--dartbot-sector-bg-1': 'rgba(10,8,10,.2)', '--dartbot-sector-bg-2': 'rgba(214,30,48,.45)', '--dartbot-sector-bg-3': 'rgba(255,244,226,.05)', '--dartbot-sector-bg-4': 'rgba(18,140,72,.45)', '--dartbot-wire-color': '#d9dde3' } as CSSProperties} />
+        <dartbot-dartboard style={{ position: 'absolute', inset: 0, width: size, height: size, pointerEvents: 'none', '--dartbot-board-bg': 'transparent', '--dartbot-sector-bg-1': 'transparent', '--dartbot-sector-bg-2': 'transparent', '--dartbot-sector-bg-3': 'transparent', '--dartbot-sector-bg-4': 'transparent', '--dartbot-wire-color': 'rgba(255,255,255,.6)', '--dartbot-wire-width': '0.6', '--dartbot-number-color': 'rgba(255,255,255,.85)' } as CSSProperties} />
       </div>
       <label style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 13 }}>Zoom<input type="range" min="1" max="5" step="0.05" value={zoom} onChange={(e) => setZoom(+e.target.value)} style={{ flex: 1 }} />{zoom.toFixed(2)}×</label>
       <pre style={{ ...field, margin: 0, whiteSpace: 'pre-wrap', fontSize: 12 }}>"darts": {out}</pre>

@@ -9,10 +9,11 @@ declare global { namespace JSX { interface IntrinsicElements { 'dartbot-dartboar
 
 // Board numbers from the package: radius 225mm overall, scoring area ends at 170mm. Ring index: 0 bull, 1 outer bull, 2/4 single, 3 treble, 5 double.
 const BOARD_R = 225, SCORE_R = 170;
+let BULL_TEXT = 'BULLSEYE!';
 const scoreOf = (sector: number, ring: number | undefined) => {
   const NUM = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
   if (ring === undefined) return { pts: 0, label: 'MISS' };
-  if (ring === 0) return { pts: 50, label: 'BULLSEYE!' };
+  if (ring === 0) return { pts: 50, label: BULL_TEXT };
   if (ring === 1) return { pts: 25, label: 'OUTER BULL' };
   const n = NUM[sector], m = ring === 3 ? 3 : ring === 5 ? 2 : 1;
   return { pts: n * m, label: m === 3 ? `TREBLE ${n}` : m === 2 ? `DOUBLE ${n}` : `${n}` };
@@ -26,6 +27,7 @@ export function Darts({ cfg }: { cfg: GameConfig }) {
   const c: Record<string, string> = { bg: '#14121c', accent: '#ff5fa2', text: '#fff', muted: '#bdb6cf', ...cfg.colors } as Record<string, string>;
   const D = { darts: 6, target: 150, sway: 1, ...cfg.darts };
   const img = D.image || cfg.creator.cover || cfg.photos[0];
+  BULL_TEXT = D.bullText || 'BULLSEYE!';
   const [screen, setScreen] = useState<'intro' | 'play' | 'win' | 'lose'>('intro');
   const [hits, setHits] = useState<Hit[]>([]); const [flying, setFlying] = useState<Hit | null>(null);
   const [pop, setPop] = useState<{ k: number; text: string; big: boolean } | null>(null); const [shake, setShake] = useState(false); const [copied, setCopied] = useState(false);
@@ -37,7 +39,7 @@ export function Darts({ cfg }: { cfg: GameConfig }) {
   const [box, setBox] = useState({ w: 360, h: 560 }); const [nat, setNat] = useState({ w: 1000, h: 1400 });
   useEffect(() => { const el = stage.current; if (!el) return; const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight })); ro.observe(el); return () => ro.disconnect(); }, [screen]);
   useEffect(() => { const i = new Image(); i.onload = () => setNat({ w: i.naturalWidth, h: i.naturalHeight }); i.src = img; }, [img]);
-  const size = Math.min(box.w - 8, box.h * 0.86), bx = (box.w - size) / 2, by = Math.max(4, (box.h - size) * 0.3);
+  const size = Math.min(box.w - 6, box.h * 0.9), bx = (box.w - size) / 2, by = Math.max(4, (box.h - size) * 0.3);
   const scoreR = (size / 2) * (SCORE_R / BOARD_R);
   const face = placeOnBoard(scoreR * 2, nat.w, nat.h, D.spot, D.zoom ?? 1);
 
@@ -94,23 +96,40 @@ export function Darts({ cfg }: { cfg: GameConfig }) {
     return () => clearTimeout(t);
   }, [auto, screen, flying, hits.length, size]);
 
-  // a real-looking dart, stuck at (x, y): tip in the board, barrel and flights angled toward you
+  // the dart: a built-in style, or the creator's own image with its tip point
   const dart = (key: string | number, x: number, y: number, flyingIn?: boolean) => {
-    const s = Math.max(0.75, size / 420);
-    return (<div key={key} style={{ position: 'absolute', left: x, top: y, width: 0, height: 0, pointerEvents: 'none', animation: flyingIn ? 'vd-fly .34s cubic-bezier(.25,.6,.35,1) both' : undefined }}>
-      <span style={{ position: 'absolute', left: 2, top: 2, width: 10 * s, height: 5 * s, borderRadius: '50%', background: 'rgba(0,0,0,.55)', filter: 'blur(1.5px)', opacity: flyingIn ? 0 : 1 }} />
-      <svg width={70 * s} height={84 * s} viewBox="0 0 70 84" style={{ position: 'absolute', left: -6 * s, top: -6 * s, overflow: 'visible', transformOrigin: `${6 * s}px ${6 * s}px`, animation: flyingIn ? undefined : 'vd-wobble .6s ease-out', filter: 'drop-shadow(3px 5px 3px rgba(0,0,0,.45))' }}>
+    const s = Math.max(0.75, size / 420) * (D.dart?.scale ?? 1);
+    const wrap: CSSProperties = { position: 'absolute', left: x, top: y, width: 0, height: 0, pointerEvents: 'none', animation: flyingIn ? 'vd-fly .34s cubic-bezier(.25,.6,.35,1) both' : undefined };
+    const shadow = <span style={{ position: 'absolute', left: 1, top: 2, width: 10 * s, height: 5 * s, borderRadius: '50%', background: 'rgba(0,0,0,.5)', filter: 'blur(1.5px)', opacity: flyingIn ? 0 : 1 }} />;
+    const stick: CSSProperties = { position: 'absolute', overflow: 'visible', animation: flyingIn ? undefined : 'vd-wobble .6s ease-out', filter: 'drop-shadow(3px 5px 3px rgba(0,0,0,.45))' };
+    if (D.dart?.image) { // custom: any SVG/PNG, `tip` is where the point is (fractions of the image)
+      const w = (D.dart.width ?? 64) * s, tip = D.dart.tip ?? { x: 0.08, y: 0.08 };
+      return <div key={key} style={wrap}>{shadow}<img src={D.dart.image} alt="" draggable={false} style={{ ...stick, width: w, left: -tip.x * w, top: -tip.y * w * (D.dart.ratio ?? 1), transformOrigin: `${tip.x * 100}% ${tip.y * 100}%` }} /></div>;
+    }
+    const preset = D.dart?.preset || 'classic', col = D.dart?.color || c.accent;
+    return (<div key={key} style={wrap}>{shadow}
+      <svg width={70 * s} height={84 * s} viewBox="0 0 70 84" style={{ ...stick, left: -6 * s, top: -6 * s, transformOrigin: `${6 * s}px ${6 * s}px` }}>
         <defs>
           <linearGradient id="vdb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f4f6f9" /><stop offset=".45" stopColor="#9aa1ad" /><stop offset=".55" stopColor="#5b616c" /><stop offset="1" stopColor="#c9ced6" /></linearGradient>
-          <linearGradient id="vdf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".3" stopColor={c.accent} /><stop offset="1" stopColor={c.accent} stopOpacity=".85" /></linearGradient>
+          <linearGradient id="vdf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".55" /><stop offset=".3" stopColor={col} /><stop offset="1" stopColor={col} stopOpacity=".85" /></linearGradient>
         </defs>
-        <path d="M6 6 L15 17" stroke="#d7dbe2" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M13 14 L30 36" stroke="url(#vdb)" strokeWidth="7.5" strokeLinecap="round" />
-        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${15.5 + i * 3} ${17 + i * 3.9} l4 -3`} stroke="#3b3f47" strokeWidth=".9" opacity=".7" />)}
-        <path d="M30 36 L44 54" stroke="#17171b" strokeWidth="4" strokeLinecap="round" />
-        <path d="M40 48 L62 50 L60 74 Z" fill="url(#vdf)" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
-        <path d="M40 48 L44 80 L30 64 Z" fill="url(#vdf)" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" opacity=".9" />
-        <path d="M40 48 L58 66" stroke="#fff" strokeWidth="1" opacity=".6" />
+        {preset === 'cupid' ? <>
+          <path d="M6 6 L48 60" stroke="#c99a5b" strokeWidth="3" strokeLinecap="round" />
+          <path d="M6 6 L11 18 L3 16 Z M6 6 L18 11 L16 3 Z" fill="#e8e8ee" stroke="#9aa1ad" strokeWidth=".8" />
+          <path d="M42 52 C38 44 30 46 33 53 C35 58 44 60 50 62 C48 56 49 48 42 52 Z" fill={col} stroke="#fff" strokeWidth="1.1" />
+          <path d="M46 57 C44 50 36 50 38 57 C40 62 48 64 54 66 C52 60 53 52 46 57 Z" fill={col} stroke="#fff" strokeWidth="1.1" opacity=".85" />
+        </> : preset === 'pin' ? <>
+          <path d="M6 6 L22 26" stroke="#d7dbe2" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="28" cy="33" r="11" fill={col} stroke="#fff" strokeWidth="1.5" /><circle cx="24" cy="29" r="3.5" fill="#fff" opacity=".6" />
+        </> : <>
+          <path d="M6 6 L15 17" stroke="#d7dbe2" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M13 14 L30 36" stroke="url(#vdb)" strokeWidth="7.5" strokeLinecap="round" />
+          {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${15.5 + i * 3} ${17 + i * 3.9} l4 -3`} stroke="#3b3f47" strokeWidth=".9" opacity=".7" />)}
+          <path d="M30 36 L44 54" stroke="#17171b" strokeWidth="4" strokeLinecap="round" />
+          <path d="M40 48 L62 50 L60 74 Z" fill="url(#vdf)" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M40 48 L44 80 L30 64 Z" fill="url(#vdf)" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" opacity=".9" />
+          <path d="M40 48 L58 66" stroke="#fff" strokeWidth="1" opacity=".6" />
+        </>}
       </svg>
     </div>);
   };
@@ -118,10 +137,9 @@ export function Darts({ cfg }: { cfg: GameConfig }) {
   const boardVars = {
     // the package paints [1]/[3] in even/odd sectors' singles, [2]/[4] in their trebles and doubles (and the two bulls); see through to her face
     '--dartbot-canvas-bg': 'transparent', '--dartbot-board-bg': 'transparent',
-    '--dartbot-sector-bg-1': 'rgba(10,8,10,.30)', '--dartbot-sector-bg-2': 'rgba(214,30,48,.62)',
-    '--dartbot-sector-bg-3': 'rgba(255,244,226,.06)', '--dartbot-sector-bg-4': 'rgba(18,140,72,.62)',
-    '--dartbot-wire-color': '#e4e7ec', '--dartbot-wire-width': '1.1', '--dartbot-wire-shadow-show': '1', '--dartbot-wire-shadow-color': 'rgba(0,0,0,.7)',
-    '--dartbot-number-color': '#f5f0e6', '--dartbot-number-font': 'Inter, sans-serif',
+    '--dartbot-sector-bg-1': 'transparent', '--dartbot-sector-bg-2': 'transparent', '--dartbot-sector-bg-3': 'transparent', '--dartbot-sector-bg-4': 'transparent',
+    '--dartbot-wire-color': D.wire || 'rgba(255,255,255,.55)', '--dartbot-wire-width': '0.6', '--dartbot-wire-shadow-show': '1', '--dartbot-wire-shadow-color': 'rgba(0,0,0,.35)', '--dartbot-wire-shadow-blur': '2',
+    '--dartbot-number-color': 'rgba(255,255,255,.85)', '--dartbot-number-font': `${S.hud.fontFamily}`, '--dartbot-number-wire-show': '0',
   } as CSSProperties;
 
   return (<div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: cfg.background?.color || c.bg, color: c.text, touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}>
@@ -165,12 +183,12 @@ export function Darts({ cfg }: { cfg: GameConfig }) {
         <div ref={stage} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { holding.current = null; }}
           style={{ position: 'relative', flex: 1, minHeight: 0 }}>
           {/* the board: her face inside the scoring area, the real board drawn over it */}
-          <div style={{ position: 'absolute', left: bx, top: by, width: size, height: size, borderRadius: '50%', background: 'radial-gradient(circle, #1a171c 70%, #0d0b0e)', boxShadow: '0 18px 50px rgba(0,0,0,.6), 0 0 0 6px rgba(20,18,22,.9), 0 0 0 7px rgba(255,255,255,.15)' }}>
-            <div style={{ position: 'absolute', left: size / 2 - scoreR, top: size / 2 - scoreR, width: scoreR * 2, height: scoreR * 2, borderRadius: '50%', overflow: 'hidden', background: '#000' }}>
+          <div style={{ position: 'absolute', left: bx, top: by, width: size, height: size, borderRadius: '50%' }}>
+            <div style={{ position: 'absolute', left: size / 2 - scoreR, top: size / 2 - scoreR, width: scoreR * 2, height: scoreR * 2, borderRadius: '50%', overflow: 'hidden', background: '#000', boxShadow: `0 20px 60px rgba(0,0,0,.6), 0 0 0 3px rgba(255,255,255,.9), 0 0 0 9px ${c.accent}55` }}>
               <img src={img} alt="" draggable={false} style={{ position: 'absolute', left: face.left, top: face.top, width: face.width, height: face.height, maxWidth: 'none', transition: 'filter .8s', filter: screen === 'win' ? 'none' : 'saturate(1.05)' }} />
             </div>
             <dartbot-dartboard ref={boardEl as any} style={{ ...boardVars, position: 'absolute', inset: 0, width: size, height: size, pointerEvents: 'none', transition: 'opacity .8s', opacity: screen === 'win' ? 0.25 : 1 }} />
-            {cfg.watermark?.text && <span style={{ position: 'absolute', left: 0, right: 0, bottom: size * 0.035, textAlign: 'center', fontSize: Math.max(9, size * 0.028), letterSpacing: '.2em', fontWeight: 800, color: 'rgba(255,255,255,.7)' }}>{cfg.watermark.text}</span>}
+            {cfg.watermark?.text && <span style={{ position: 'absolute', left: 0, right: 0, bottom: size / 2 - scoreR + 10, textAlign: 'center', fontSize: Math.max(9, size * 0.028), letterSpacing: '.2em', fontWeight: 800, color: 'rgba(255,255,255,.7)' }}>{cfg.watermark.text}</span>}
           </div>
           {hits.map((h) => dart(h.k, bx + size / 2 + h.u * size, by + size / 2 + h.v * size))}
           {flying && dart('f' + flying.k, bx + size / 2 + flying.u * size, by + size / 2 + flying.v * size, true)}

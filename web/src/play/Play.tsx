@@ -18,7 +18,8 @@ export type GameConfig = {
   prize?: { title?: string; code?: string; link?: string };
   copy?: { title?: string; tagline?: string; win?: string; lose?: string };
   credit?: string;
-  darts?: { image?: string; spot?: { x: number; y: number }; zoom?: number; darts?: number; target?: number; sway?: number };
+  darts?: { image?: string; spot?: { x: number; y: number }; zoom?: number; darts?: number; target?: number; sway?: number; wire?: string; bullText?: string;
+    dart?: { preset?: 'classic' | 'cupid' | 'pin'; color?: string; scale?: number; image?: string; width?: number; ratio?: number; tip?: { x: number; y: number } } };
 };
 
 /* ---------- sound: synthesized, no files to load ---------- */

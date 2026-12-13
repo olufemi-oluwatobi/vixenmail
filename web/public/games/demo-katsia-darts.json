@@ -47,7 +47,7 @@
     "code": "KATSIA20"
   },
   "copy": {
-    "title": "Hit my nose",
+    "title": "Poke my nose",
     "tagline": "6 darts. My nose is the bull. Score 150 to win my code.",
     "win": "Right on the nose.",
     "lose": "So close."
@@ -62,6 +62,10 @@
     "zoom": 2.4,
     "darts": 6,
     "target": 150,
-    "sway": 1
+    "sway": 1,
+    "bullText": "RIGHT ON MY NOSE!",
+    "dart": {
+      "preset": "cupid"
+    }
   }
 }

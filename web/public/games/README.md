@@ -27,3 +27,18 @@ Preview the autoplay in a browser: `https://vixenmail.xyz/play/<slug>?auto=1`.
 | `credit` | Small text in the corner (photo credits) |
 
 Photos must be URLs the browser can load (her own hosting, or upload to our media bucket).
+
+## Darts (`"game": "darts"`)
+
+Her photo is the board; one spot on it (her nose, her heart…) is the bullseye. Set the spot at `/aim`: paste her photo link,
+tap the spot, zoom so the photo fills the board, copy. Board geometry and scoring come from `@dartbot/dartboard` (MIT).
+
+| Field | What it does |
+|---|---|
+| `darts.image`, `spot`, `zoom` | From `/aim` |
+| `darts.darts`, `target` | How many darts, and the score that wins |
+| `darts.bullText` | What pops up on a bullseye, e.g. `"RIGHT ON MY NOSE!"` |
+| `darts.wire` | Colour of the thin lines over her photo |
+| `darts.sway` | How much the aim trembles (1 = normal) |
+| `darts.dart.preset` | `classic`, `cupid` or `pin`; `color` and `scale` change them |
+| `darts.dart.image`, `width`, `ratio`, `tip` | Her own dart: any SVG/PNG link, its width, height ÷ width, and where its point is (fractions) |
