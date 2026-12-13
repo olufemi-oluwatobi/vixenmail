@@ -4,7 +4,7 @@
     "name": "Katsia",
     "handle": "@katsia",
     "avatar": "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=200&h=200&q=80&auto=format&fit=crop&crop=faces",
-    "cover": "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=900&q=80&auto=format&fit=crop",
+    "cover": "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=900&q=80&auto=format&fit=crop",
     "link": "https://unsplash.com/@endka_1",
     "cta": "See more of me"
   },
@@ -21,9 +21,9 @@
     "muted": "#c9d2ff"
   },
   "background": {
-    "image": "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=700&q=70&auto=format",
-    "blur": 24,
-    "dim": 0.5,
+    "image": "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=600&q=60&auto=format",
+    "blur": 28,
+    "dim": 0.55,
     "pattern": "none"
   },
   "watermark": {
@@ -47,23 +47,21 @@
     "code": "KATSIA20"
   },
   "copy": {
-    "title": "Hit my rose",
-    "tagline": "5 darts. Hit the rose. Score 100 to win my code.",
-    "win": "Bullseye, babe.",
+    "title": "Hit my nose",
+    "tagline": "6 darts. My nose is the bull. Score 150 to win my code.",
+    "win": "Right on the nose.",
     "lose": "So close."
   },
   "credit": "Photos: Katsiaryna Endruszkiewicz on Unsplash",
   "darts": {
-    "image": "https://images.unsplash.com/photo-1740564001265-02fb7bd643c9?w=1200&q=80&auto=format",
+    "image": "https://images.unsplash.com/photo-1740564045060-13ea2525e757?w=1400&q=80&auto=format",
     "spot": {
-      "x": 0.62,
-      "y": 0.78
+      "x": 0.5,
+      "y": 0.35
     },
-    "zoom": 1.5,
-    "darts": 5,
-    "target": 100,
-    "sway": 0.42,
-    "speed": 1,
-    "ring": "#ff5fa2"
+    "zoom": 2.2,
+    "darts": 6,
+    "target": 150,
+    "sway": 1
   }
 }

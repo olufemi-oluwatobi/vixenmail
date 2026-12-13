@@ -18,7 +18,7 @@ export type GameConfig = {
   prize?: { title?: string; code?: string; link?: string };
   copy?: { title?: string; tagline?: string; win?: string; lose?: string };
   credit?: string;
-  darts?: { image?: string; spot?: { x: number; y: number }; zoom?: number; darts?: number; target?: number; sway?: number; speed?: number; ring?: string };
+  darts?: { image?: string; spot?: { x: number; y: number }; zoom?: number; darts?: number; target?: number; sway?: number };
 };
 
 /* ---------- sound: synthesized, no files to load ---------- */
@@ -44,7 +44,8 @@ export function useSound(cfg: GameConfig) {
     win: () => [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => tone(523.25 * Math.pow(2, s / 12), i * 0.08, 0.3)),
     lose: () => [7, 3, 0, -5].forEach((s, i) => tone(392 * Math.pow(2, s / 12), i * 0.16, 0.28, 'triangle')),
     whoosh: () => tone(900, 0, 0.09, 'sine', vol * 0.25),
-    thud: (pts: number) => { tone(90, 0, 0.12, 'square', vol * 0.6); if (pts) [0, 7].forEach((s, i) => tone(392 * Math.pow(2, (s + pts / 5) / 12), 0.05 + i * 0.06, 0.16)); },
+    thud: (pts: number) => { if (!muted) { const c2 = (ctx.current ??= new (window.AudioContext || (window as any).webkitAudioContext)()); const n = c2.createBufferSource(), b = c2.createBuffer(1, c2.sampleRate * 0.08, c2.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); n.buffer = b; const g = c2.createGain(); g.gain.value = vol * 1.4; const f = c2.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1800; n.connect(f).connect(g).connect(c2.destination); n.start(); }
+      tone(110, 0, 0.09, 'sine', vol * 0.9); if (pts) [0, 7].forEach((s, i) => tone(392 * Math.pow(2, (s + pts / 5) / 12), 0.05 + i * 0.06, 0.16)); },
   };
 }
 export const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* not supported */ } };
